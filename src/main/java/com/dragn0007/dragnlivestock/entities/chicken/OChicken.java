@@ -276,8 +276,8 @@ public class OChicken extends Animal implements GeoEntity, Taggable {
 					return InteractionResult.SUCCESS;
 				}
 			}
-			ChickenBreed.Breed currentBreed = ChickenBreed.Breed.values()[this.getBreed()];
-			ChickenBreed.Breed nextBreed = currentBreed.next();
+			ChickenBreeds currentBreed = ChickenBreeds.values()[this.getBreed()];
+			ChickenBreeds nextBreed = currentBreed.next();
 			this.setBreed(nextBreed.ordinal());
 			this.playSound(SoundEvents.BEEHIVE_EXIT, 0.5f, 1f);
 			return InteractionResult.SUCCESS;
@@ -329,7 +329,7 @@ public class OChicken extends Animal implements GeoEntity, Taggable {
 	// Generates the base texture
 	public ResourceLocation getTextureResource() {return OChickenModel.Variant.variantFromOrdinal(getVariant()).resourceLocation;}
 	public ResourceLocation getOverlayLocation() {return OChickenRenderLayer.Marking.overlayFromOrdinal(getOverlayVariant()).resourceLocation;}
-	public ResourceLocation getModelResource() {return ChickenBreed.Breed.breedFromOrdinal(getBreed()).resourceLocation;}
+	public ResourceLocation getModelResource() {return ChickenBreeds.breedFromOrdinal(getBreed()).resourceLocation;}
 
 	public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(OChicken.class, EntityDataSerializers.INT);
 	public static final EntityDataAccessor<Integer> OVERLAY = SynchedEntityData.defineId(OChicken.class, EntityDataSerializers.INT);
@@ -396,7 +396,7 @@ public class OChicken extends Animal implements GeoEntity, Taggable {
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
 		if (data == null) {data = new AgeableMobGroupData(0.2F);}
 		Random random = new Random();
-		this.setBreed(random.nextInt(ChickenBreed.Breed.values().length));
+		this.setBreed(random.nextInt(ChickenBreeds.values().length));
 		this.setGender(random.nextInt(Gender.values().length));
 
 		if (LivestockOverhaulCommonConfig.QUALITY.get()) this.setQuality(random.nextInt(30));

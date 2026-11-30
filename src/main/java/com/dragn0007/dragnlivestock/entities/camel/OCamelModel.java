@@ -63,7 +63,7 @@ public class OCamelModel extends DefaultedEntityGeoModel<OCamel> {
     public static final ResourceLocation ANIMATION = new ResourceLocation(LivestockOverhaul.MODID, "animations/o_camel.animation.json");
 
     @Override
-    public ResourceLocation getModelResource(OCamel object) {return CamelBreed.Breed.breedFromOrdinal(object.getBreed()).resourceLocation;}
+    public ResourceLocation getModelResource(OCamel object) {return CamelBreeds.breedFromOrdinal(object.getBreed()).resourceLocation;}
 
     public static final Map<String, ResourceLocation> TEXTURE_CACHE = new HashMap<>();
 

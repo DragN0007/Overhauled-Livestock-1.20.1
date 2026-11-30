@@ -5,12 +5,14 @@ import com.dragn0007.dragnlivestock.entities.horse.OHorse;
 import com.dragn0007.dragnlivestock.entities.util.AbstractOMount;
 import com.dragn0007.dragnlivestock.entities.wagon.Mower;
 import com.dragn0007.dragnlivestock.entities.wagon.Plow;
+import com.dragn0007.dragnlivestock.entities.wagon.base.AbstractGeckolibVehicle;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -206,9 +208,32 @@ public class LONetwork {
         }
     }
 
-    public static final String PROTOCOL_VERSION = "1";
+    public record VehicleControlPacket(int id, float forwardImpulse, float leftImpulse) {
+        public void encode(FriendlyByteBuf buffer) {
+            buffer.writeInt(id);
+            buffer.writeFloat(forwardImpulse);
+            buffer.writeFloat(leftImpulse);
+        }
+
+        public static VehicleControlPacket decode(FriendlyByteBuf buffer) {
+            return new VehicleControlPacket(buffer.readInt(), buffer.readFloat(), buffer.readFloat());
+        }
+
+        public void handle(NetworkEvent.Context ctx) {
+            ctx.enqueueWork(() -> {
+                if(ctx.getSender().level().getEntity(id) instanceof AbstractGeckolibVehicle vehicle) {
+                    if(ctx.getSender() != vehicle.getControllingPassenger())
+                        return;
+                    vehicle.setImpulses(Mth.clamp(forwardImpulse, -1, 1), Mth.clamp(leftImpulse, -1, 1));
+                }
+            });
+            ctx.setPacketHandled(true);
+        }
+    }
+
+    private static final String PROTOCOL_VERSION = "1";
     public static final SimpleChannel INSTANCE = NetworkRegistry.newSimpleChannel(
-            new ResourceLocation(LivestockOverhaul.MODID, "lo_network"),
+            LivestockOverhaul.id("network"),
             () -> PROTOCOL_VERSION,
             PROTOCOL_VERSION::equals,
             PROTOCOL_VERSION::equals
@@ -217,12 +242,14 @@ public class LONetwork {
     @SubscribeEvent
     public static void commonSetupEvent(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
-            INSTANCE.registerMessage(0, HandleHorseSpeedRequest.class, HandleHorseSpeedRequest::encode, HandleHorseSpeedRequest::decode, HandleHorseSpeedRequest::handle);
-            INSTANCE.registerMessage(1, PlayEmoteRequest.class, PlayEmoteRequest::encode, PlayEmoteRequest::decode, PlayEmoteRequest::handle);
-            INSTANCE.registerMessage(2, PlayEmoteResponse.class, PlayEmoteResponse::encode, PlayEmoteResponse::decode, PlayEmoteResponse::handle);
-            INSTANCE.registerMessage(3, ToggleTillerPowerRequest.class, ToggleTillerPowerRequest::encode, ToggleTillerPowerRequest::decode, ToggleTillerPowerRequest::handle);
-            INSTANCE.registerMessage(4, ApplyTexture.class, ApplyTexture::encode, ApplyTexture::decode, ApplyTexture::handle);
-            INSTANCE.registerMessage(5, TextureRequest.class, TextureRequest::encode, TextureRequest::decode, TextureRequest::handle);
+            int id = 0;
+            INSTANCE.registerMessage(id++, HandleHorseSpeedRequest.class, HandleHorseSpeedRequest::encode, HandleHorseSpeedRequest::decode, HandleHorseSpeedRequest::handle);
+            INSTANCE.registerMessage(id++, PlayEmoteRequest.class, PlayEmoteRequest::encode, PlayEmoteRequest::decode, PlayEmoteRequest::handle);
+            INSTANCE.registerMessage(id++, PlayEmoteResponse.class, PlayEmoteResponse::encode, PlayEmoteResponse::decode, PlayEmoteResponse::handle);
+            INSTANCE.registerMessage(id++, ToggleTillerPowerRequest.class, ToggleTillerPowerRequest::encode, ToggleTillerPowerRequest::decode, ToggleTillerPowerRequest::handle);
+            INSTANCE.registerMessage(id++, ApplyTexture.class, ApplyTexture::encode, ApplyTexture::decode, ApplyTexture::handle);
+            INSTANCE.registerMessage(id++, TextureRequest.class, TextureRequest::encode, TextureRequest::decode, TextureRequest::handle);
+            INSTANCE.registerMessage(id++, VehicleControlPacket.class, VehicleControlPacket::encode, VehicleControlPacket::decode, (p, ctx) -> p.handle(ctx.get()));
         });
     }
 }

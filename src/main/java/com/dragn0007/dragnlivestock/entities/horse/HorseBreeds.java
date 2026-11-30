@@ -3,7 +3,7 @@ package com.dragn0007.dragnlivestock.entities.horse;
 import com.dragn0007.dragnlivestock.LivestockOverhaul;
 import net.minecraft.resources.ResourceLocation;
 
-public enum HorseBreed {
+public enum HorseBreeds {
     MUSTANG(new ResourceLocation(LivestockOverhaul.MODID, "geo/horse/o_horse.geo.json")),
     ARDENNES(new ResourceLocation(LivestockOverhaul.MODID, "geo/horse/ardennes.geo.json")),
     KLADRUBER(new ResourceLocation(LivestockOverhaul.MODID, "geo/horse/kladruber.geo.json")),
@@ -33,22 +33,10 @@ public enum HorseBreed {
     SUFFOLK_PUNCH(new ResourceLocation(LivestockOverhaul.MODID, "geo/horse/suffolk_punch.geo.json")),
     VANNER(new ResourceLocation(LivestockOverhaul.MODID, "geo/horse/vanner.geo.json")),
     AMERICAN_PAINT(new ResourceLocation(LivestockOverhaul.MODID, "geo/horse/o_horse.geo.json")),
-    APPALOOSA(new ResourceLocation(LivestockOverhaul.MODID, "geo/horse/o_horse.geo.json")),
-    ;
-
+    APPALOOSA(new ResourceLocation(LivestockOverhaul.MODID, "geo/horse/o_horse.geo.json"));
     public final ResourceLocation resourceLocation;
-
-    HorseBreed(ResourceLocation resourceLocation) {
-        this.resourceLocation = resourceLocation;
-    }
-
-    public static HorseBreed breedFromOrdinal(int ordinal) {
-        return HorseBreed.values()[ordinal % HorseBreed.values().length];
-    }
-
-    public HorseBreed next() {
-        return HorseBreed.values()[(this.ordinal() + 1) % HorseBreed.values().length];
-    }
-
+    HorseBreeds(ResourceLocation resourceLocation) {this.resourceLocation = resourceLocation;}
+    public static HorseBreeds breedFromOrdinal(int ordinal) {return HorseBreeds.values()[ordinal % HorseBreeds.values().length];}
+    public HorseBreeds next() {return HorseBreeds.values()[(this.ordinal() + 1) % HorseBreeds.values().length];}
 }
 

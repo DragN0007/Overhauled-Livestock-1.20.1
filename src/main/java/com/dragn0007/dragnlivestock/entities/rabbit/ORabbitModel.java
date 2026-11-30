@@ -79,12 +79,9 @@ public class ORabbitModel extends DefaultedEntityGeoModel<ORabbit> {
     public static final ResourceLocation ANIMATION = new ResourceLocation(LivestockOverhaul.MODID, "animations/o_rabbit.animation.json");
 
     @Override
-    public ResourceLocation getModelResource(ORabbit object) {
-        return RabbitBreed.Breed.breedFromOrdinal(object.getBreed()).resourceLocation;
-    }
+    public ResourceLocation getModelResource(ORabbit object) {return RabbitBreeds.breedFromOrdinal(object.getBreed()).resourceLocation;}
 
     public static final Map<String, ResourceLocation> TEXTURE_CACHE = new HashMap<>();
-
 
     @Override
     public ResourceLocation getTextureResource(ORabbit object) {
@@ -92,8 +89,6 @@ public class ORabbitModel extends DefaultedEntityGeoModel<ORabbit> {
     }
 
     @Override
-    public ResourceLocation getAnimationResource(ORabbit animatable) {
-        return ANIMATION;
-    }
+    public ResourceLocation getAnimationResource(ORabbit animatable) {return ANIMATION;}
 }
 

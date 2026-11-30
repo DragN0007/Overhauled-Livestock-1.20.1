@@ -2,7 +2,7 @@ package com.dragn0007.dragnlivestock.entities.cow.mooshroom;
 
 import com.dragn0007.dragnlivestock.LivestockOverhaul;
 import com.dragn0007.dragnlivestock.entities.EntityTypes;
-import com.dragn0007.dragnlivestock.entities.cow.CowBreed;
+import com.dragn0007.dragnlivestock.entities.cow.CowBreeds;
 import com.dragn0007.dragnlivestock.entities.cow.OCow;
 import com.dragn0007.dragnlivestock.entities.util.marking_layer.BovineMarkingOverlay;
 import com.dragn0007.dragnlivestock.util.LOTags;
@@ -178,7 +178,7 @@ public class OMooshroom extends OCow implements GeoEntity {
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
         if (data == null) {data = new AgeableMob.AgeableMobGroupData(0.2F);}
         Random random = new Random();
-        setBreed(random.nextInt(CowBreed.Breed.values().length));
+        setBreed(random.nextInt(CowBreeds.values().length));
         setGender(random.nextInt(Gender.values().length));
 
         if (LivestockOverhaulCommonConfig.SPAWN_BY_BREED.get()) {
@@ -247,7 +247,7 @@ public class OMooshroom extends OCow implements GeoEntity {
         } else if (breedChance < (100 - LivestockOverhaulCommonConfig.BREED_CHANCE.get())) {
             breed = partner.getBreed();
         } else {
-            breed = this.random.nextInt(CowBreed.Breed.values().length);
+            breed = this.random.nextInt(CowBreeds.values().length);
         }
         calf.setBreed(breed);
 

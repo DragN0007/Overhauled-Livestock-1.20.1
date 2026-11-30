@@ -772,7 +772,7 @@ public class OHorse extends AbstractOMount implements GeoEntity {
 	}
 
 	public static final EntityDataAccessor<Integer> BREED = SynchedEntityData.defineId(OHorse.class, EntityDataSerializers.INT);
-	public ResourceLocation getModelResource() {return HorseBreed.breedFromOrdinal(getBreed()).resourceLocation;}
+	public ResourceLocation getModelResource() {return HorseBreeds.breedFromOrdinal(getBreed()).resourceLocation;}
 	public int getBreed() {return this.entityData.get(BREED);}
 	public void setBreed(int breed) {this.entityData.set(BREED, breed);}
 
@@ -900,8 +900,8 @@ public class OHorse extends AbstractOMount implements GeoEntity {
 		Random random = new Random();
 
 		if (spawnType == MobSpawnType.SPAWN_EGG || LivestockOverhaulCommonConfig.NATURAL_HORSE_BREEDS.get()) {
-			if (ModList.get().isLoaded("deadlydinos")) this.setBreed(random.nextInt(HorseBreed.values().length));
-			else do this.setBreed(random.nextInt(HorseBreed.values().length)); while (this.getBreed() == 14);
+			if (ModList.get().isLoaded("deadlydinos")) this.setBreed(random.nextInt(HorseBreeds.values().length));
+			else do this.setBreed(random.nextInt(HorseBreeds.values().length)); while (this.getBreed() == 14);
 		}
 
 		this.setReindeerVariant(random.nextInt(OHorseModel.ReindeerVariant.values().length));
@@ -1042,7 +1042,7 @@ public class OHorse extends AbstractOMount implements GeoEntity {
 					int randomIndex = new Random().nextInt(breeds.length);
 					breed = (breeds[randomIndex]);
 				} else {
-					breed = this.random.nextInt(HorseBreed.values().length);
+					breed = this.random.nextInt(HorseBreeds.values().length);
 				}
 			}
 			foal.setBreed(breed);

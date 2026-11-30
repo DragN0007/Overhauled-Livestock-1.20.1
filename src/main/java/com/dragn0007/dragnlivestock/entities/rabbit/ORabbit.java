@@ -211,8 +211,8 @@ public class ORabbit extends TamableAnimal implements GeoEntity {
 					return InteractionResult.SUCCESS;
 				}
 			}
-			RabbitBreed.Breed currentBreed = RabbitBreed.Breed.values()[this.getBreed()];
-			RabbitBreed.Breed nextBreed = currentBreed.next();
+			RabbitBreeds currentBreed = RabbitBreeds.values()[this.getBreed()];
+			RabbitBreeds nextBreed = currentBreed.next();
 			this.setBreed(nextBreed.ordinal());
 			this.playSound(SoundEvents.BEEHIVE_EXIT, 0.5f, 1f);
 			return InteractionResult.SUCCESS;
@@ -411,7 +411,7 @@ public class ORabbit extends TamableAnimal implements GeoEntity {
 
 	// Generates the base texture
 	public static final EntityDataAccessor<Integer> BREED = SynchedEntityData.defineId(ORabbit.class, EntityDataSerializers.INT);
-	public ResourceLocation getModelResource() {return RabbitBreed.Breed.breedFromOrdinal(getBreed()).resourceLocation;}
+	public ResourceLocation getModelResource() {return RabbitBreeds.breedFromOrdinal(getBreed()).resourceLocation;}
 	public int getBreed() {return this.entityData.get(BREED);}
 	public void setBreed(int breed) {this.entityData.set(BREED, breed);}
 
@@ -496,7 +496,7 @@ public class ORabbit extends TamableAnimal implements GeoEntity {
 		} else {
 			this.setVariant(random.nextInt(ORabbitModel.Variant.values().length));
 			this.setOverlayVariant(random.nextInt(ORabbitMarkingLayer.Overlay.values().length));
-			this.setBreed(random.nextInt(RabbitBreed.Breed.values().length));
+			this.setBreed(random.nextInt(RabbitBreeds.values().length));
 		}
 		return super.finalizeSpawn(serverLevelAccessor, instance, spawnType, data, tag);
 	}

@@ -60,7 +60,7 @@ public class OChickenModel extends DefaultedEntityGeoModel<OChicken> {
     public static final ResourceLocation BABY_TEXTURE = new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/chicken/cream.png");
 
     @Override
-    public ResourceLocation getModelResource(OChicken object) {return ChickenBreed.Breed.breedFromOrdinal(object.getBreed()).resourceLocation;}
+    public ResourceLocation getModelResource(OChicken object) {return ChickenBreeds.breedFromOrdinal(object.getBreed()).resourceLocation;}
 
     @Override
     public ResourceLocation getTextureResource(OChicken object) {

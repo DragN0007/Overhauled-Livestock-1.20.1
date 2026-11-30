@@ -2,16 +2,16 @@ package com.dragn0007.dragnlivestock.entities.util;
 
 import com.dragn0007.dragnlivestock.common.gui.OMountMenu;
 import com.dragn0007.dragnlivestock.entities.EntityTypes;
-import com.dragn0007.dragnlivestock.entities.camel.CamelBreed;
+import com.dragn0007.dragnlivestock.entities.camel.CamelBreeds;
 import com.dragn0007.dragnlivestock.entities.camel.OCamel;
 import com.dragn0007.dragnlivestock.entities.cow.OCow;
 import com.dragn0007.dragnlivestock.entities.farm_goat.FarmGoat;
-import com.dragn0007.dragnlivestock.entities.farm_goat.GoatBreed;
+import com.dragn0007.dragnlivestock.entities.farm_goat.GoatBreeds;
 import com.dragn0007.dragnlivestock.entities.goat.OGoat;
-import com.dragn0007.dragnlivestock.entities.horse.HorseBreed;
+import com.dragn0007.dragnlivestock.entities.horse.HorseBreeds;
 import com.dragn0007.dragnlivestock.entities.horse.OHorse;
 import com.dragn0007.dragnlivestock.entities.horse.headlesshorseman.HeadlessHorseman;
-import com.dragn0007.dragnlivestock.entities.mule.MuleBreed;
+import com.dragn0007.dragnlivestock.entities.mule.MuleBreeds;
 import com.dragn0007.dragnlivestock.entities.mule.OMule;
 import com.dragn0007.dragnlivestock.entities.unicorn.Unicorn;
 import com.dragn0007.dragnlivestock.entities.unicorn.UnicornSpecies;
@@ -410,26 +410,26 @@ public abstract class AbstractOMount extends AbstractChestedHorse {
                 }
                 if (this.isHorse(this)) {
                     OHorse oHorse = (OHorse) this;
-                    HorseBreed currentBreed = HorseBreed.values()[oHorse.getBreed()];
-                    HorseBreed nextBreed = currentBreed.next();
+                    HorseBreeds currentBreed = HorseBreeds.values()[oHorse.getBreed()];
+                    HorseBreeds nextBreed = currentBreed.next();
                     oHorse.setBreed(nextBreed.ordinal());
                 }
                 if (this.isMule(this)) {
                     OMule mule = (OMule) this;
-                    MuleBreed currentBreed = MuleBreed.values()[mule.getBreed()];
-                    MuleBreed nextBreed = currentBreed.next();
+                    MuleBreeds currentBreed = MuleBreeds.values()[mule.getBreed()];
+                    MuleBreeds nextBreed = currentBreed.next();
                     mule.setBreed(nextBreed.ordinal());
                 }
                 if (this.isCamel(this)) {
                     OCamel camel = (OCamel) this;
-                    CamelBreed.Breed currentBreed = CamelBreed.Breed.values()[camel.getBreed()];
-                    CamelBreed.Breed nextBreed = currentBreed.next();
+                    CamelBreeds currentBreed = CamelBreeds.values()[camel.getBreed()];
+                    CamelBreeds nextBreed = currentBreed.next();
                     camel.setBreed(nextBreed.ordinal());
                 }
                 if (this instanceof FarmGoat) {
                     FarmGoat goat = (FarmGoat) this;
-                    GoatBreed.Breed currentBreed = GoatBreed.Breed.values()[goat.getBreed()];
-                    GoatBreed.Breed nextBreed = currentBreed.next();
+                    GoatBreeds currentBreed = GoatBreeds.values()[goat.getBreed()];
+                    GoatBreeds nextBreed = currentBreed.next();
                     goat.setBreed(nextBreed.ordinal());
                 }
                 if (this instanceof Unicorn) {

@@ -433,8 +433,8 @@ public class OCow extends AbstractOMount implements GeoEntity, Taggable {
 				}
 			}
 			if (this.getBreed() < 9) {
-				CowBreed.Breed currentBreed = CowBreed.Breed.values()[this.getBreed()];
-				CowBreed.Breed nextBreed = currentBreed.next();
+				CowBreeds currentBreed = CowBreeds.values()[this.getBreed()];
+				CowBreeds nextBreed = currentBreed.next();
 				this.setBreed(nextBreed.ordinal());
 				this.playSound(SoundEvents.BEEHIVE_EXIT, 0.5f, 1f);
 				return InteractionResult.SUCCESS;
@@ -670,7 +670,7 @@ public class OCow extends AbstractOMount implements GeoEntity, Taggable {
 		Random random = new Random();
 
 		if (this.getClass() == OCow.class) {
-			do this.setBreed(random.nextInt(CowBreed.Breed.values().length));
+			do this.setBreed(random.nextInt(CowBreeds.values().length));
 			while (this.getBreed() == 10);
 
 			if (this.getBreed() == 10) this.setGender(1);
@@ -747,7 +747,7 @@ public class OCow extends AbstractOMount implements GeoEntity, Taggable {
 		} else if (breedChance < (100 - LivestockOverhaulCommonConfig.BREED_CHANCE.get())) {
 			breed = partner.getBreed();
 		} else {
-			breed = this.random.nextInt(CowBreed.Breed.values().length);
+			breed = this.random.nextInt(CowBreeds.values().length);
 		}
 		calf.setBreed(breed);
 

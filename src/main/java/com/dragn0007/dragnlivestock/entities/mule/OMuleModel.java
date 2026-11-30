@@ -48,7 +48,7 @@ public class OMuleModel extends DefaultedEntityGeoModel<OMule> {
     @Override
     public ResourceLocation getModelResource(OMule object) {
         if (object.isBaby()) return BABY_MODEL;
-        return MuleBreed.breedFromOrdinal(object.getBreed()).resourceLocation;
+        return MuleBreeds.breedFromOrdinal(object.getBreed()).resourceLocation;
     }
 
     public static final Map<String, ResourceLocation> TEXTURE_CACHE = new HashMap<>();

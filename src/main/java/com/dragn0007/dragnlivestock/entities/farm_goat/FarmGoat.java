@@ -613,19 +613,19 @@ public class FarmGoat extends AbstractOMount implements GeoEntity, Taggable {
 		if (LivestockOverhaulCommonConfig.SPAWN_BY_BREED.get()) {
 			if (this.level().getBiome(this.blockPosition()).is(Tags.Biomes.IS_HOT_OVERWORLD)) {
 				if (random.nextDouble() < 0.10) {
-					this.setBreed(random.nextInt(GoatBreed.Breed.values().length));
+					this.setBreed(random.nextInt(GoatBreeds.values().length));
 				} else {
 					this.setBreed(3);
 				}
 			} else if (this.level().getBiome(this.blockPosition()).is(Tags.Biomes.IS_COLD_OVERWORLD)) {
 				if (random.nextDouble() < 0.10) {
-					this.setBreed(random.nextInt(GoatBreed.Breed.values().length));
+					this.setBreed(random.nextInt(GoatBreeds.values().length));
 				} else {
 					this.setBreed(4);
 				}
 			} else {
 				if (random.nextDouble() < 0.10) {
-					this.setBreed(random.nextInt(GoatBreed.Breed.values().length));
+					this.setBreed(random.nextInt(GoatBreeds.values().length));
 				} else {
 					int[] variants = {0, 1, 2, 5};
 					int randomIndex = new Random().nextInt(variants.length);
@@ -633,7 +633,7 @@ public class FarmGoat extends AbstractOMount implements GeoEntity, Taggable {
 				}
 			}
 		} else {
-			this.setBreed(random.nextInt(GoatBreed.Breed.values().length));
+			this.setBreed(random.nextInt(GoatBreeds.values().length));
 		}
 	}
 
@@ -674,7 +674,7 @@ public class FarmGoat extends AbstractOMount implements GeoEntity, Taggable {
 		} else if (breedChance < (100 - LivestockOverhaulCommonConfig.BREED_CHANCE.get())) {
 			breed = partner.getBreed();
 		} else {
-			breed = this.random.nextInt(GoatBreed.Breed.values().length);
+			breed = this.random.nextInt(GoatBreeds.values().length);
 		}
 		kid.setBreed(breed);
 

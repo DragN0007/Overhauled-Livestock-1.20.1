@@ -4,16 +4,16 @@ import com.dragn0007.dragnlivestock.LivestockOverhaul;
 import com.dragn0007.dragnlivestock.entities.EntityTypes;
 import com.dragn0007.dragnlivestock.entities.bee.OBee;
 import com.dragn0007.dragnlivestock.entities.bee.OBeeModel;
-import com.dragn0007.dragnlivestock.entities.camel.CamelBreed;
+import com.dragn0007.dragnlivestock.entities.camel.CamelBreeds;
 import com.dragn0007.dragnlivestock.entities.camel.OCamel;
 import com.dragn0007.dragnlivestock.entities.camel.OCamelBodyLayer;
 import com.dragn0007.dragnlivestock.entities.camel.OCamelModel;
-import com.dragn0007.dragnlivestock.entities.chicken.ChickenBreed;
+import com.dragn0007.dragnlivestock.entities.chicken.ChickenBreeds;
 import com.dragn0007.dragnlivestock.entities.chicken.OChicken;
 import com.dragn0007.dragnlivestock.entities.chicken.OChickenModel;
 import com.dragn0007.dragnlivestock.entities.chicken.OChickenRenderLayer;
 import com.dragn0007.dragnlivestock.entities.cod.OCod;
-import com.dragn0007.dragnlivestock.entities.cow.CowBreed;
+import com.dragn0007.dragnlivestock.entities.cow.CowBreeds;
 import com.dragn0007.dragnlivestock.entities.cow.OCow;
 import com.dragn0007.dragnlivestock.entities.cow.OCowModel;
 import com.dragn0007.dragnlivestock.entities.cow.moobloom.Moobloom;
@@ -28,7 +28,7 @@ import com.dragn0007.dragnlivestock.entities.frog.OFrogRenderLayer;
 import com.dragn0007.dragnlivestock.entities.goat.OGoat;
 import com.dragn0007.dragnlivestock.entities.goat.OGoatBodyLayer;
 import com.dragn0007.dragnlivestock.entities.goat.OGoatModel;
-import com.dragn0007.dragnlivestock.entities.horse.HorseBreed;
+import com.dragn0007.dragnlivestock.entities.horse.HorseBreeds;
 import com.dragn0007.dragnlivestock.entities.horse.OHorse;
 import com.dragn0007.dragnlivestock.entities.horse.OHorseModel;
 import com.dragn0007.dragnlivestock.entities.horse.headlesshorseman.HeadlessHorseman;
@@ -39,17 +39,17 @@ import com.dragn0007.dragnlivestock.entities.mule.OMule;
 import com.dragn0007.dragnlivestock.entities.pig.OPig;
 import com.dragn0007.dragnlivestock.entities.pig.OPigModel;
 import com.dragn0007.dragnlivestock.entities.pig.OPigRenderLayer;
-import com.dragn0007.dragnlivestock.entities.pig.PigBreed;
+import com.dragn0007.dragnlivestock.entities.pig.PigBreeds;
 import com.dragn0007.dragnlivestock.entities.rabbit.ORabbit;
 import com.dragn0007.dragnlivestock.entities.rabbit.ORabbitMarkingLayer;
 import com.dragn0007.dragnlivestock.entities.rabbit.ORabbitModel;
-import com.dragn0007.dragnlivestock.entities.rabbit.RabbitBreed;
+import com.dragn0007.dragnlivestock.entities.rabbit.RabbitBreeds;
 import com.dragn0007.dragnlivestock.entities.salmon.OSalmon;
 import com.dragn0007.dragnlivestock.entities.salmon.OSalmonModel;
 import com.dragn0007.dragnlivestock.entities.sheep.OSheep;
 import com.dragn0007.dragnlivestock.entities.sheep.OSheepModel;
 import com.dragn0007.dragnlivestock.entities.sheep.OSheepRenderLayer;
-import com.dragn0007.dragnlivestock.entities.sheep.SheepBreed;
+import com.dragn0007.dragnlivestock.entities.sheep.SheepBreeds;
 import com.dragn0007.dragnlivestock.entities.unicorn.Unicorn;
 import com.dragn0007.dragnlivestock.entities.unicorn.UnicornBodyLayer;
 import com.dragn0007.dragnlivestock.entities.util.AbstractOMount;
@@ -208,9 +208,9 @@ public class SpawnReplacer {
                                 int randomIndex = new Random().nextInt(breeds.length);
                                 oHorse.setBreed(breeds[randomIndex]);
                             } else if (ModList.get().isLoaded("deadlydinos")) {
-                                oHorse.setBreed(random.nextInt(HorseBreed.values().length));
+                                oHorse.setBreed(random.nextInt(HorseBreeds.values().length));
                             } else {
-                                do oHorse.setBreed(random.nextInt(HorseBreed.values().length));
+                                do oHorse.setBreed(random.nextInt(HorseBreeds.values().length));
                                 while (oHorse.getBreed() == 14);
                             }
 
@@ -397,7 +397,7 @@ public class SpawnReplacer {
                         if (LivestockOverhaulCommonConfig.SPAWN_BY_BREED.get()) {
                             if (level.getBiome(eventEntity.blockPosition()).is(Tags.Biomes.IS_HOT_OVERWORLD)) {
                                 if (random.nextDouble() < 0.20) {
-                                    do oCow.setBreed(random.nextInt(CowBreed.Breed.values().length));
+                                    do oCow.setBreed(random.nextInt(CowBreeds.values().length));
                                     while (oCow.getBreed() == 10);
                                 } else {
                                     int[] variants = {1, 2, 4, 5};
@@ -406,7 +406,7 @@ public class SpawnReplacer {
                                 }
                             } else if (level.getBiome(eventEntity.blockPosition()).is(Tags.Biomes.IS_COLD_OVERWORLD)) {
                                 if (random.nextDouble() < 0.20) {
-                                    do oCow.setBreed(random.nextInt(CowBreed.Breed.values().length));
+                                    do oCow.setBreed(random.nextInt(CowBreeds.values().length));
                                     while (oCow.getBreed() == 10);
                                 } else {
                                     oCow.setBreed(9);
@@ -417,7 +417,7 @@ public class SpawnReplacer {
                                 oCow.setBreed(variants[randomIndex]);
                             }
                         } else {
-                            do oCow.setBreed(random.nextInt(CowBreed.Breed.values().length));
+                            do oCow.setBreed(random.nextInt(CowBreeds.values().length));
                             while (oCow.getBreed() == 10);
                         }
 
@@ -501,7 +501,7 @@ public class SpawnReplacer {
                                 }
                             }
                         } else {
-                            oChicken.setBreed(random.nextInt(ChickenBreed.Breed.values().length));
+                            oChicken.setBreed(random.nextInt(ChickenBreeds.values().length));
                         }
 
                         if (LivestockOverhaulCommonConfig.QUALITY.get()) oChicken.setQuality(random.nextInt(30));
@@ -607,7 +607,7 @@ public class SpawnReplacer {
                             oRabbit.setColorByWildStatus();
                         }
                     } else {
-                        oRabbit.setBreed(random.nextInt(RabbitBreed.Breed.values().length));
+                        oRabbit.setBreed(random.nextInt(RabbitBreeds.values().length));
                         oRabbit.setVariant(random.nextInt(ORabbitModel.Variant.values().length));
                         oRabbit.setOverlayVariant(random.nextInt(ORabbitMarkingLayer.Overlay.values().length));
                     }
@@ -640,7 +640,7 @@ public class SpawnReplacer {
                     if (LivestockOverhaulCommonConfig.SPAWN_BY_BREED.get()) {
                         if (level.getBiome(eventEntity.blockPosition()).is(Tags.Biomes.IS_HOT_OVERWORLD)) {
                             if (random.nextDouble() < 0.20) {
-                                oSheep.setBreed(random.nextInt(SheepBreed.Breed.values().length));
+                                oSheep.setBreed(random.nextInt(SheepBreeds.values().length));
                             } else {
                                 int[] variants = {0, 5, 6, 8};
                                 int randomIndex = new Random().nextInt(variants.length);
@@ -648,7 +648,7 @@ public class SpawnReplacer {
                             }
                         } else {
                             if (random.nextDouble() < 0.20) {
-                                oSheep.setBreed(random.nextInt(SheepBreed.Breed.values().length));
+                                oSheep.setBreed(random.nextInt(SheepBreeds.values().length));
                             } else {
                                 int[] variants = {1, 2, 3, 4, 7};
                                 int randomIndex = new Random().nextInt(variants.length);
@@ -656,7 +656,7 @@ public class SpawnReplacer {
                             }
                         }
                     } else {
-                        oSheep.setBreed(random.nextInt(SheepBreed.Breed.values().length));
+                        oSheep.setBreed(random.nextInt(SheepBreeds.values().length));
                     }
 
                     oSheep.copyPosition(animal);
@@ -752,7 +752,7 @@ public class SpawnReplacer {
                         oPig.setOverlayVariant(random.nextInt(OPigRenderLayer.Overlay.values().length));
                     }
 
-                    oPig.setBreed(random.nextInt(PigBreed.Breed.values().length));
+                    oPig.setBreed(random.nextInt(PigBreeds.values().length));
                     oPig.setGender(random.nextInt(OPig.Gender.values().length));
                     if (LivestockOverhaulCommonConfig.QUALITY.get()) oPig.setQuality(random.nextInt(30));
                     if (level.isClientSide) animal.remove(Entity.RemovalReason.DISCARDED);
@@ -778,7 +778,7 @@ public class SpawnReplacer {
                     oMooshroom.setCustomName(animal.getCustomName());
                     oMooshroom.setAge(animal.getAge());
                     oMooshroom.setGender(random.nextInt(OCow.Gender.values().length));
-                    oMooshroom.setBreed(random.nextInt(CowBreed.Breed.values().length));
+                    oMooshroom.setBreed(random.nextInt(CowBreeds.values().length));
                     oMooshroom.setMushroomVariant(random.nextInt(OMooshroomMushroomLayer.MushroomOverlay.values().length));
 
                     if (LivestockOverhaulCommonConfig.SPAWN_BY_BREED.get()) {
@@ -820,7 +820,7 @@ public class SpawnReplacer {
                     oCamel.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(oCamel.generateRandomSpeed());
                     oCamel.setVariant(random.nextInt(OCamelModel.Variant.values().length));
                     oCamel.setOverlayVariant(random.nextInt(OCamelBodyLayer.Marking.values().length));
-                    oCamel.setBreed(random.nextInt(CamelBreed.Breed.values().length));
+                    oCamel.setBreed(random.nextInt(CamelBreeds.values().length));
                     oCamel.setGender(random.nextInt(AbstractOMount.Gender.values().length));
                     if (level.isClientSide) animal.remove(Entity.RemovalReason.DISCARDED);
                     level.addFreshEntity(oCamel);

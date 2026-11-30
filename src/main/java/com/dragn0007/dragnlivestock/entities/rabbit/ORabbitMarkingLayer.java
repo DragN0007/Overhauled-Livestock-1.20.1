@@ -115,16 +115,9 @@ public class ORabbitMarkingLayer extends GeoRenderLayer<ORabbit> {
         TAN_BELLY(new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/rabbit/overlay/tan_belly.png")),
         TRICOLOR(new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/rabbit/overlay/tricolor.png")),
         VIENNA(new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/rabbit/overlay/vienna.png")),
-        WHITE_EAR(new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/rabbit/overlay/white_ear.png")),
-        ;
-
+        WHITE_EAR(new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/rabbit/overlay/white_ear.png"));
         public final ResourceLocation resourceLocation;
-        Overlay(ResourceLocation resourceLocation) {
-            this.resourceLocation = resourceLocation;
-        }
-
-        public static Overlay overlayFromOrdinal(int overlay) { return Overlay.values()[overlay % Overlay.values().length];
-        }
+        Overlay(ResourceLocation resourceLocation) {this.resourceLocation = resourceLocation;}
+        public static Overlay overlayFromOrdinal(int overlay) { return Overlay.values()[overlay % Overlay.values().length];}
     }
-
 }

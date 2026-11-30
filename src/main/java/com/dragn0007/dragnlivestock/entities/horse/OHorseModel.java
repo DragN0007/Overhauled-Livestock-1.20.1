@@ -120,7 +120,7 @@ public class OHorseModel extends DefaultedEntityGeoModel<OHorse> {
     public ResourceLocation getModelResource(OHorse object) {
         if (object.isBaby()) return BABY_MODEL;
         else if (!object.isBaby() && month == Month.DECEMBER && (day == 24 || day == 25) && LivestockOverhaulCommonConfig.ALLOW_HOLIDAY_EVENTS.get()) return REINDEER_MODEL;
-        return HorseBreed.breedFromOrdinal(object.getBreed()).resourceLocation;
+        return HorseBreeds.breedFromOrdinal(object.getBreed()).resourceLocation;
     }
 
     @Override

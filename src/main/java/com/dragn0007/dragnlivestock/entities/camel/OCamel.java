@@ -503,7 +503,7 @@ public class OCamel extends AbstractOMount implements GeoEntity, Taggable {
 	}
 
 	public static final EntityDataAccessor<Integer> BREED = SynchedEntityData.defineId(OCamel.class, EntityDataSerializers.INT);
-	public ResourceLocation getModelResource() {return CamelBreed.Breed.breedFromOrdinal(getBreed()).resourceLocation;}
+	public ResourceLocation getModelResource() {return CamelBreeds.breedFromOrdinal(getBreed()).resourceLocation;}
 	public int getBreed() {return this.entityData.get(BREED);}
 	public void setBreed(int breed) {this.entityData.set(BREED, breed);}
 
@@ -598,7 +598,7 @@ public class OCamel extends AbstractOMount implements GeoEntity, Taggable {
 		this.setVariant(random.nextInt(OCamelModel.Variant.values().length));
 		this.setOverlayVariant(random.nextInt(OCamelBodyLayer.Marking.values().length));
 		this.setGender(random.nextInt(Gender.values().length));
-		this.setBreed(random.nextInt(CamelBreed.Breed.values().length));
+		this.setBreed(random.nextInt(CamelBreeds.values().length));
 		this.randomizeAttributes();
 		return super.finalizeSpawn(serverLevelAccessor, instance, spawnType, data, tag);
 	}
@@ -680,7 +680,7 @@ public class OCamel extends AbstractOMount implements GeoEntity, Taggable {
 			} else if (breedChance < (100 - LivestockOverhaulCommonConfig.BREED_CHANCE.get())) {
 				breed = partnerCamel.getBreed();
 			} else {
-				breed = this.random.nextInt(CamelBreed.Breed.values().length);
+				breed = this.random.nextInt(CamelBreeds.values().length);
 			}
 			partnerCamel.setBreed(breed);
 
