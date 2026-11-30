@@ -3,7 +3,6 @@ package com.dragn0007.dragnlivestock;
 import com.dragn0007.dragnlivestock.blocks.LOBlockEntities;
 import com.dragn0007.dragnlivestock.blocks.LOBlocks;
 import com.dragn0007.dragnlivestock.common.gui.LOMenuTypes;
-import com.dragn0007.dragnlivestock.common.network.LOPackets;
 import com.dragn0007.dragnlivestock.compat.medievalembroidery.MECompatItems;
 import com.dragn0007.dragnlivestock.datagen.conditions.BlanketConfigCondition;
 import com.dragn0007.dragnlivestock.datagen.conditions.HolidayConfigCondition;
@@ -48,7 +47,6 @@ public class LivestockOverhaul {
         LOBlockEntities.register(eventBus);
         LOMenuTypes.register(eventBus);
         LOSoundEvents.REGISTRY.register(eventBus);
-        LOPackets.register();
         MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent warn) -> warn(warn.getEntity()));
 
         if (ModList.get().isLoaded("medievalembroidery")) {MECompatItems.register(eventBus);}
