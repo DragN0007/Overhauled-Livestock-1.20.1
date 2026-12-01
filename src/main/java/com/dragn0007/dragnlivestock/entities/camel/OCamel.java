@@ -691,5 +691,4 @@ public class OCamel extends AbstractOMount implements GeoEntity, Taggable {
 		}
 		return calf;
 	}
-
 }
