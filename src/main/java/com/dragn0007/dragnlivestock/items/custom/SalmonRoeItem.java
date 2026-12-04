@@ -16,10 +16,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.Optional;
 
 public class SalmonRoeItem extends Item {
-
-   public SalmonRoeItem(Properties properties) {
-      super(properties);
-   }
+   public SalmonRoeItem(Properties properties) {super(properties);}
 
    @Override
    public InteractionResult useOn(UseOnContext p_43223_) {
@@ -30,9 +27,7 @@ public class SalmonRoeItem extends Item {
          ItemStack itemstack = p_43223_.getItemInHand();
          Player player = p_43223_.getPlayer();
          Vec3 targetPos = player.getEyePosition().add(player.getLookAngle().scale(3));
-
          spawnFishFry(player, null, EntityTypes.O_SALMON_ENTITY.get(), (ServerLevel) level, targetPos, itemstack);
-
          itemstack.shrink(1);
          return InteractionResult.CONSUME;
       }
@@ -41,17 +36,10 @@ public class SalmonRoeItem extends Item {
    public Optional<Mob> spawnFishFry(Player player, Mob mob1, EntityType<? extends Mob> p_43218_, ServerLevel level, Vec3 vec3, ItemStack itemStack) {
       OSalmon oSalmon = EntityTypes.O_SALMON_ENTITY.get().create(level);
       if (oSalmon == null) return Optional.empty();
-
       oSalmon.setAge(-24000);
-
       oSalmon.moveTo(vec3.x(), vec3.y(), vec3.z(), 0.0F, 0.0F);
-
       level.addFreshEntity(oSalmon);
-
-      if (!player.getAbilities().instabuild) {
-         itemStack.shrink(1);
-      }
-
+      if (!player.getAbilities().instabuild) itemStack.shrink(1);
       return Optional.of(oSalmon);
    }
 }

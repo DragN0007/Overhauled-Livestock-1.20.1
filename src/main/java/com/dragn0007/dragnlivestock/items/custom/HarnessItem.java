@@ -11,7 +11,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class HarnessItem extends Item {
-
    public HarnessItem(Properties properties) {
       super(properties);
       properties.stacksTo(1);

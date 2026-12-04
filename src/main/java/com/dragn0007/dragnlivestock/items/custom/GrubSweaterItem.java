@@ -12,7 +12,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class GrubSweaterItem extends Item {
-
    public final DyeColor color;
 
    public GrubSweaterItem(DyeColor dyeColor, Properties properties) {
@@ -20,9 +19,7 @@ public class GrubSweaterItem extends Item {
       this.color = dyeColor;
    }
 
-   public DyeColor getColor() {
-      return this.color;
-   }
+   public DyeColor getColor() {return this.color;}
 
    @Override
    public void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> pTooltipComponents, TooltipFlag pIsAdvanced) {

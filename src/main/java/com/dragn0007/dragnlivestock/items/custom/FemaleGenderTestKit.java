@@ -11,10 +11,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class FemaleGenderTestKit extends Item {
-
-    public FemaleGenderTestKit(Properties properties) {
-        super(properties);
-    }
+    public FemaleGenderTestKit(Properties properties) {super(properties);}
 
     @Override
     public void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> pTooltipComponents, TooltipFlag pIsAdvanced) {

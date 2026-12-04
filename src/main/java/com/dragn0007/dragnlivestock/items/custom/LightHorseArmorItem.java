@@ -19,11 +19,7 @@ public class LightHorseArmorItem extends Item {
       this.texture = p_41365_;
    }
 
-   public ResourceLocation getTexture() {
-      return texture;
-   }
+   public ResourceLocation getTexture() {return texture;}
 
-   public int getProtection() {
-      return this.protection;
-   }
+   public int getProtection() {return this.protection;}
 }

@@ -11,9 +11,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class VaraItem extends Item {
-    public VaraItem() {
-        super(new Properties().stacksTo(1));
-    }
+    public VaraItem() {super(new Properties().stacksTo(1));}
 
     @Override
     public void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> pTooltipComponents, TooltipFlag pIsAdvanced) {

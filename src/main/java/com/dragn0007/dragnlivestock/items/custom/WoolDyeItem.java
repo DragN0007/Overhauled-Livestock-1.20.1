@@ -12,7 +12,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class WoolDyeItem extends Item {
-
    public final DyeColor color;
 
    public WoolDyeItem(DyeColor dyeColor, Properties properties) {
@@ -20,9 +19,7 @@ public class WoolDyeItem extends Item {
       this.color = dyeColor;
    }
 
-   public DyeColor getColor() {
-      return this.color;
-   }
+   public DyeColor getColor() {return this.color;}
 
    @Override
    public void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> pTooltipComponents, TooltipFlag pIsAdvanced) {

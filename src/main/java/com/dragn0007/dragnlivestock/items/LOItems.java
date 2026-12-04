@@ -85,11 +85,9 @@ public class LOItems {
     public static final RegistryObject<Item> BREED_OSCILLATOR = ITEMS.register("breed_oscillator", OscillatorItem::new);
     public static final RegistryObject<Item> VARA = ITEMS.register("vara", VaraItem::new);
     public static final RegistryObject<Item> ANIMAL_CRATE = ITEMS.register("animal_crate", AnimalCrateItem::new);
-
-    public static final RegistryObject<Item> MANE_SCISSORS = ITEMS.register("mane_scissors",
-            () -> new HairScissorItem(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> TAIL_SCISSORS = ITEMS.register("tail_scissors",
-            () -> new HairScissorItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> MANE_SCISSORS = ITEMS.register("mane_scissors", HairScissorItem::new);
+    public static final RegistryObject<Item> TAIL_SCISSORS = ITEMS.register("tail_scissors", HairScissorItem::new);
+    public static final RegistryObject<Item> MAGNIFYING_GLASS = ITEMS.register("magnifying_glass", MagnifyingGlassItem::new);
 
     public static final RegistryObject<Item> LIGHT_HORSE_ARMOR_SMITHING_TEMPLATE = ITEMS.register("light_horse_armor_smithing_template",
             () -> new Item(new Item.Properties()));
@@ -346,9 +344,6 @@ public class LOItems {
                     new MobEffectInstance(MobEffects.NIGHT_VISION, 2880, 1, true, false),
                     new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 2880, 2, true, false)
             ));
-
-    public static final RegistryObject<Item> MAGNIFYING_GLASS = ITEMS.register("magnifying_glass",
-            () -> new Item(new Item.Properties()));
 
     //Special Carpets
     public static final RegistryObject<Item> AMERICAN_MEDIEVAL_BLANKET = ITEMS.register("american_medieval_blanket",
@@ -622,16 +617,11 @@ public class LOItems {
             () -> new SaddleItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> HOLIDAY_WAGON_HARNESS = ITEMS.register("holiday_wagon_harness",
             () -> new HarnessItem(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> RED_NOSE = ITEMS.register("red_nose",
-            () -> new CosmeticsItem(new Item.Properties()));
-    public static final RegistryObject<Item> RAINBOW_STRING_LIGHTS = ITEMS.register("rainbow_string_lights",
-            () -> new CosmeticsItem(new Item.Properties()));
-    public static final RegistryObject<Item> BLUE_STRING_LIGHTS = ITEMS.register("blue_string_lights",
-            () -> new CosmeticsItem(new Item.Properties()));
-    public static final RegistryObject<Item> RED_STRING_LIGHTS = ITEMS.register("red_string_lights",
-            () -> new CosmeticsItem(new Item.Properties()));
-    public static final RegistryObject<Item> YELLOW_STRING_LIGHTS = ITEMS.register("yellow_string_lights",
-            () -> new CosmeticsItem(new Item.Properties()));
+    public static final RegistryObject<Item> RED_NOSE = ITEMS.register("red_nose", CosmeticsItem::new);
+    public static final RegistryObject<Item> RAINBOW_STRING_LIGHTS = ITEMS.register("rainbow_string_lights", CosmeticsItem::new);
+    public static final RegistryObject<Item> BLUE_STRING_LIGHTS = ITEMS.register("blue_string_lights", CosmeticsItem::new);
+    public static final RegistryObject<Item> RED_STRING_LIGHTS = ITEMS.register("red_string_lights", CosmeticsItem::new);
+    public static final RegistryObject<Item> YELLOW_STRING_LIGHTS = ITEMS.register("yellow_string_lights", CosmeticsItem::new);
 
     public static final RegistryObject<Item> HALLOW_HEART = ITEMS.register("hallow_heart", HallowHeartItem::new);
 

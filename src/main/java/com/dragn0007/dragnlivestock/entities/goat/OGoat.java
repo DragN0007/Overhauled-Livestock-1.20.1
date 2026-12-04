@@ -177,6 +177,7 @@ public class OGoat extends AbstractOMount implements GeoEntity, Taggable {
 				this.setSheared(true);
 				this.dropWoolByColorAndMarking();
 				regrowWoolCounter = 0;
+				itemstack.hurtAndBreak(1, player, (p_43076_) -> p_43076_.broadcastBreakEvent(EquipmentSlot.MAINHAND));
 				return InteractionResult.sidedSuccess(this.level().isClientSide);
 			}
 		}

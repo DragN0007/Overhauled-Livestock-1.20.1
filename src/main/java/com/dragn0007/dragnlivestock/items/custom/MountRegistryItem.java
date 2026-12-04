@@ -18,10 +18,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class MountRegistryItem extends Item {
-
-   public MountRegistryItem() {
-      super(new Properties().stacksTo(1));
-   }
+   public MountRegistryItem() {super(new Properties().stacksTo(1));}
 
    @Override
    public InteractionResult interactLivingEntity(ItemStack pStack, Player pPlayer, LivingEntity pInteractionTarget, InteractionHand pUsedHand) {

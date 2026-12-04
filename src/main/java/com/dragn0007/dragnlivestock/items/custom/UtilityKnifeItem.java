@@ -11,18 +11,16 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class UtilityKnifeItem extends Item {
-    public UtilityKnifeItem() {
-        super(new Item.Properties().stacksTo(1));
-    }
+    public UtilityKnifeItem() {super(new Item.Properties().stacksTo(1).durability(64));}
 
     @Override
-    public boolean hasCraftingRemainingItem() {
-        return true;
-    }
+    public boolean hasCraftingRemainingItem(ItemStack stack) {return stack.getDamageValue() < stack.getMaxDamage() - 1;}
 
     @Override
-    public ItemStack getCraftingRemainingItem(ItemStack itemStack) {
-        return itemStack.copy();
+    public ItemStack getCraftingRemainingItem(ItemStack stack) {
+        ItemStack copiedStack = stack.copy();
+        copiedStack.setDamageValue(stack.getDamageValue() + 1);
+        return copiedStack;
     }
 
     @Override

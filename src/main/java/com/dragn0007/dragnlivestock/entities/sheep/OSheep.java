@@ -307,6 +307,7 @@ public class OSheep extends Animal implements GeoEntity, Taggable {
 					this.setWoolDyeVariant(0);
 				}
 			}
+			itemstack.hurtAndBreak(1, player, (p_43076_) -> p_43076_.broadcastBreakEvent(EquipmentSlot.MAINHAND));
 			return InteractionResult.sidedSuccess(this.level().isClientSide);
 		}
 

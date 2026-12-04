@@ -16,7 +16,6 @@ import net.minecraft.world.level.Level;
 import java.util.List;
 
 public class FishOilItem extends Item {
-
     public MobEffectInstance[] effectInstances;
 
     public FishOilItem(MobEffectInstance... effectInstances) {
@@ -24,51 +23,39 @@ public class FishOilItem extends Item {
         this.effectInstances = effectInstances;
     }
 
-    public SoundEvent getDrinkingSound() {
-        return SoundEvents.GENERIC_DRINK;
-    }
+    public SoundEvent getDrinkingSound() {return SoundEvents.GENERIC_DRINK;}
 
     @Override
-    public SoundEvent getEatingSound() {
-        return SoundEvents.GENERIC_DRINK;
-    }
+    public SoundEvent getEatingSound() {return SoundEvents.GENERIC_DRINK;}
 
     @Override
-    public UseAnim getUseAnimation(ItemStack pStack) {
-        return UseAnim.DRINK;
-    }
+    public UseAnim getUseAnimation(ItemStack pStack) {return UseAnim.DRINK;}
 
     @Override
-    public int getUseDuration(ItemStack pStack) {
-        return 32;
-    }
+    public int getUseDuration(ItemStack pStack) {return 32;}
 
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player playerEntity, InteractionHand hand) {
         return ItemUtils.startUsingInstantly(level, playerEntity, hand);
     }
+
     @Override
     public ItemStack finishUsingItem(ItemStack pStack, Level pLevel, LivingEntity pLivingEntity) {
         if (!pLevel.isClientSide) {
-            for (int i = 0; i < effectInstances.length; i++) {
-                pLivingEntity.addEffect(effectInstances[i]);
-            }
+            for (int i = 0; i < effectInstances.length; i++) {pLivingEntity.addEffect(effectInstances[i]);}
             pLivingEntity.getItemInHand(InteractionHand.MAIN_HAND).shrink(0);
         }
         return super.finishUsingItem(pStack, pLevel, pLivingEntity);
-
     }
 
     @Override
     public void appendHoverText(ItemStack itemStack, Level level, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(itemStack, level, tooltip, flag);
-
         for (MobEffectInstance effectInstance : effectInstances) {
             String effectName = effectInstance.getEffect().getDisplayName().getString();
             String amplifier = String.format(" Level %d", effectInstance.getAmplifier() + 1);
             String text = effectName + amplifier;
-
             tooltip.add(Component.translatable(text).withStyle(ChatFormatting.GOLD));
         }
     }

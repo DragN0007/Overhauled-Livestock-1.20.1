@@ -12,15 +12,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class OscillatorItem extends Item {
-
-    public OscillatorItem() {
-        super(new Properties().stacksTo(1));
-    }
+    public OscillatorItem() {super(new Properties().stacksTo(1));}
 
     @Override
-    public Rarity getRarity(ItemStack p_41461_) {
-        return Rarity.EPIC;
-    }
+    public Rarity getRarity(ItemStack p_41461_) {return Rarity.EPIC;}
 
     @Override
     public void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> pTooltipComponents, TooltipFlag pIsAdvanced) {

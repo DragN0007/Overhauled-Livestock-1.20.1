@@ -12,9 +12,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 public class FertilizedEggItem extends Item {
-   public FertilizedEggItem(Properties properties) {
-      super(properties);
-   }
+   public FertilizedEggItem(Properties properties) {super(properties);}
 
    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
       ItemStack itemstack = player.getItemInHand(hand);
@@ -27,10 +25,7 @@ public class FertilizedEggItem extends Item {
       }
 
       player.awardStat(Stats.ITEM_USED.get(this));
-      if (!player.getAbilities().instabuild) {
-         itemstack.shrink(1);
-      }
-
+      if (!player.getAbilities().instabuild) itemstack.shrink(1);
       return InteractionResultHolder.sidedSuccess(itemstack, level.isClientSide());
    }
 }

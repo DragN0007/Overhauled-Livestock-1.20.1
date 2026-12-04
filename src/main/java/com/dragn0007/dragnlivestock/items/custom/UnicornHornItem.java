@@ -15,7 +15,6 @@ import net.minecraft.world.level.Level;
 import java.util.List;
 
 public class UnicornHornItem extends Item {
-
     public MobEffectInstance[] effectInstances;
 
     public UnicornHornItem(MobEffectInstance... effectInstances) {
@@ -24,55 +23,40 @@ public class UnicornHornItem extends Item {
     }
 
     @Override
-    public Rarity getRarity(ItemStack p_41461_) {
-        return Rarity.RARE;
-    }
+    public Rarity getRarity(ItemStack p_41461_) {return Rarity.RARE;}
 
-    public SoundEvent getDrinkingSound() {
-        return SoundEvents.ARMOR_EQUIP_GENERIC;
-    }
+    public SoundEvent getDrinkingSound() {return SoundEvents.ARMOR_EQUIP_GENERIC;}
 
     @Override
-    public SoundEvent getEatingSound() {
-        return SoundEvents.ARMOR_EQUIP_GENERIC;
-    }
+    public SoundEvent getEatingSound() {return SoundEvents.ARMOR_EQUIP_GENERIC;}
 
     @Override
-    public UseAnim getUseAnimation(ItemStack pStack) {
-        return UseAnim.BOW;
-    }
+    public UseAnim getUseAnimation(ItemStack pStack) {return UseAnim.BOW;}
 
     @Override
-    public int getUseDuration(ItemStack pStack) {
-        return 32;
-    }
-
+    public int getUseDuration(ItemStack pStack) {return 32;}
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player playerEntity, InteractionHand hand) {
         return ItemUtils.startUsingInstantly(level, playerEntity, hand);
     }
+
     @Override
     public ItemStack finishUsingItem(ItemStack pStack, Level pLevel, LivingEntity pLivingEntity) {
         if (!pLevel.isClientSide) {
-            for (int i = 0; i < effectInstances.length; i++) {
-                pLivingEntity.addEffect(effectInstances[i]);
-            }
+            for (int i = 0; i < effectInstances.length; i++) {pLivingEntity.addEffect(effectInstances[i]);}
             pLivingEntity.getItemInHand(InteractionHand.MAIN_HAND).shrink(0);
         }
         return super.finishUsingItem(pStack, pLevel, pLivingEntity);
-
     }
 
     @Override
     public void appendHoverText(ItemStack itemStack, Level level, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(itemStack, level, tooltip, flag);
-
         for (MobEffectInstance effectInstance : effectInstances) {
             String effectName = effectInstance.getEffect().getDisplayName().getString();
             String amplifier = String.format(" Level %d", effectInstance.getAmplifier() + 1);
             String text = effectName + amplifier;
-
             tooltip.add(Component.translatable(text).withStyle(ChatFormatting.GOLD));
         }
     }

@@ -18,10 +18,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class RabbitPoopItem extends BoneMealItem {
-
-    public RabbitPoopItem(Properties properties) {
-        super(properties);
-    }
+    public RabbitPoopItem(Properties properties) {super(properties);}
 
     @Override
     public void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> pTooltipComponents, TooltipFlag pIsAdvanced) {
@@ -33,19 +30,13 @@ public class RabbitPoopItem extends BoneMealItem {
         BlockPos blockpos = pContext.getClickedPos();
         BlockPos blockpos1 = blockpos.relative(pContext.getClickedFace());
         if (applyBonemeal(pContext.getItemInHand(), level, blockpos, pContext.getPlayer())) {
-            if (!level.isClientSide) {
-                level.levelEvent(1505, blockpos, 0);
-            }
-
+            if (!level.isClientSide) {level.levelEvent(1505, blockpos, 0);}
             return InteractionResult.sidedSuccess(level.isClientSide);
         } else {
             BlockState blockstate = level.getBlockState(blockpos);
             boolean flag = blockstate.isFaceSturdy(level, blockpos, pContext.getClickedFace());
             if (flag && growWaterPlant(pContext.getItemInHand(), level, blockpos1, pContext.getClickedFace())) {
-                if (!level.isClientSide) {
-                    level.levelEvent(1505, blockpos1, 0);
-                }
-
+                if (!level.isClientSide) {level.levelEvent(1505, blockpos1, 0);}
                 return InteractionResult.sidedSuccess(level.isClientSide);
             } else {
                 return InteractionResult.PASS;
@@ -55,11 +46,9 @@ public class RabbitPoopItem extends BoneMealItem {
 
     public static boolean applyBonemeal(ItemStack stack, Level level, BlockPos pos, Player player) {
         BlockState state = level.getBlockState(pos);
-
         if (state.getBlock() instanceof BonemealableBlock bonemealable) {
             if (bonemealable.isValidBonemealTarget(level, pos, state, level.isClientSide())) {
                 if (!level.isClientSide) {
-
                     for (int i = 0; i < 2; i++) {
                         if (bonemealable.isValidBonemealTarget(level, pos, state, false)) {
                             bonemealable.performBonemeal((ServerLevel) level, level.random, pos, state);

@@ -19,7 +19,6 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 public class WagonItem extends Item {
-
     private final Supplier<EntityType<? extends AbstractWagon>> entityType;
 
     public WagonItem(Supplier<EntityType<? extends AbstractWagon>> entityType, Properties properties) {
@@ -31,12 +30,9 @@ public class WagonItem extends Item {
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
 
-        if(context.getClickedFace() != Direction.UP)
-            return InteractionResult.PASS;
+        if(context.getClickedFace() != Direction.UP) return InteractionResult.PASS;
 
-        if(level.isClientSide)
-            return InteractionResult.SUCCESS;
-
+        if(level.isClientSide) return InteractionResult.SUCCESS;
 
         AbstractWagon wagon = entityType.get().create(level);
         wagon.setPos(Vec3.atBottomCenterOf(context.getClickedPos().above()).add(0, 0.05D, 0));
@@ -51,7 +47,6 @@ public class WagonItem extends Item {
 
         wagon.setWoodType(type);
         level.addFreshEntity(wagon);
-
         context.getItemInHand().shrink(1);
         return InteractionResult.CONSUME;
     }

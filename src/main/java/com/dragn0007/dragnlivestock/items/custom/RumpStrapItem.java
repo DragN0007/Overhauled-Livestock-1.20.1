@@ -11,10 +11,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class RumpStrapItem extends Item {
-
-   public RumpStrapItem(Properties properties) {
-      super(properties);
-   }
+   public RumpStrapItem(Properties properties) {super(properties);}
 
    @Override
    public void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> pTooltipComponents, TooltipFlag pIsAdvanced) {
