@@ -22,7 +22,7 @@ public class MagnifyingGlassItem extends Item {
     public InteractionResult interactLivingEntity(ItemStack stack, Player pPlayer, LivingEntity pInteractionTarget, InteractionHand pUsedHand) {
         stack.setDamageValue(stack.getDamageValue() + 1);
         if (stack.getDamageValue() > stack.getMaxDamage() - 1) stack.shrink(1);
-        return InteractionResult.CONSUME;
+        return InteractionResult.sidedSuccess(pPlayer.level().isClientSide);
     }
 
     @Override

@@ -24,17 +24,6 @@ public class HairScissorItem extends Item {
    public HairScissorItem() {super(new Item.Properties().stacksTo(1).durability(35));}
 
    @Override
-   public InteractionResult interactLivingEntity(ItemStack stack, Player pPlayer, LivingEntity entity, InteractionHand pUsedHand) {
-      if (entity instanceof OHorse || entity instanceof Unicorn) {
-         stack.setDamageValue(stack.getDamageValue() + 1);
-         if (stack.getDamageValue() > stack.getMaxDamage() - 1) stack.shrink(1);
-         return InteractionResult.CONSUME;
-      } else {
-         return super.interactLivingEntity(stack, pPlayer, entity, pUsedHand);
-      }
-   }
-
-   @Override
    public void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> pTooltipComponents, TooltipFlag pIsAdvanced) {
       pTooltipComponents.add(Component.translatable("tooltip.dragnlivestock.for_horses.tooltip").withStyle(ChatFormatting.GOLD));
    }

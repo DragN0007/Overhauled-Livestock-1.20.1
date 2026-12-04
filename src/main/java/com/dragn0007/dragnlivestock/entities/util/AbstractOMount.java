@@ -317,6 +317,7 @@ public abstract class AbstractOMount extends AbstractChestedHorse {
                 oHorse.maneGrowthTick = 0;
                 oHorse.setManeType(nextMane.ordinal());
             }
+            itemStack.hurtAndBreak(1, player, (p_43076_) -> p_43076_.broadcastBreakEvent(EquipmentSlot.MAINHAND));
             this.playSound(SoundEvents.SHEEP_SHEAR, 0.5f, 1f);
             return InteractionResult.sidedSuccess(this.level().isClientSide);
         }
@@ -336,6 +337,7 @@ public abstract class AbstractOMount extends AbstractChestedHorse {
                 oHorse.tailGrowthTick = 0;
                 oHorse.setTailType(nextTail.ordinal());
             }
+            itemStack.hurtAndBreak(1, player, (p_43076_) -> p_43076_.broadcastBreakEvent(EquipmentSlot.MAINHAND));
             this.playSound(SoundEvents.SHEEP_SHEAR, 0.5f, 1f);
             return InteractionResult.sidedSuccess(this.level().isClientSide);
         }
@@ -359,7 +361,8 @@ public abstract class AbstractOMount extends AbstractChestedHorse {
                     if (!this.isSnipped()) {
                         this.setSnipped(true);
                         this.playSound(SoundEvents.BEEHIVE_EXIT, 0.5f, 1f);
-                        return InteractionResult.SUCCESS;
+                        itemStack.hurtAndBreak(1, player, (p_43076_) -> p_43076_.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+                        return InteractionResult.sidedSuccess(this.level().isClientSide);
                     }
                 }
             }
