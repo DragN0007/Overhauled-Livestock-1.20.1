@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class CosmeticsItem extends Item {
-   public CosmeticsItem() {super(new Item.Properties().stacksTo(1).durability(35));}
+   public CosmeticsItem() {super(new Item.Properties().stacksTo(1));}
 
    @Override
    public void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> pTooltipComponents, TooltipFlag pIsAdvanced) {

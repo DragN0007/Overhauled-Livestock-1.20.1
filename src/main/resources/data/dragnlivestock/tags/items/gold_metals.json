@@ -2,9 +2,6 @@
   "replace": false,
   "values": [
     "minecraft:gold_ingot",
-    {
-      "id": "tfc:metal/ingot/gold",
-      "required": false
-    }
+    {"id": "tfc:metal/ingot/gold", "required": false}
   ]
 }

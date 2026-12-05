@@ -9,40 +9,12 @@
     "minecraft:beetroot",
     "minecraft:potato",
     "minecraft:sweet_berries",
-
-    {
-      "id": "#forge:vegetables",
-      "required": false
-    },
-
-    {
-      "id": "#forge:seeds",
-      "required": false
-    },
-
-    {
-      "id": "#forge:fruits",
-      "required": false
-    },
-
-    {
-      "id": "#tfc:foods/grains",
-      "required": false
-    },
-
-    {
-      "id": "#tfc:foods/fruits",
-      "required": false
-    },
-
-    {
-      "id": "#tfc:foods/vegetables",
-      "required": false
-    },
-
-    {
-      "id": "#tfc:seeds",
-      "required": false
-    }
+    {"id": "#forge:vegetables", "required": false},
+    {"id": "#forge:seeds", "required": false},
+    {"id": "#forge:fruits", "required": false},
+    {"id": "#tfc:foods/grains", "required": false},
+    {"id": "#tfc:foods/fruits", "required": false},
+    {"id": "#tfc:foods/vegetables", "required": false},
+    {"id": "#tfc:seeds", "required": false}
   ]
 }

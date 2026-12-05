@@ -2,10 +2,6 @@
   "replace": false,
   "values": [
     "minecraft:porkchop",
-
-    {
-      "id": "tfc:food/pork",
-      "required": false
-    }
+    {"id": "tfc:food/pork", "required": false}
   ]
 }

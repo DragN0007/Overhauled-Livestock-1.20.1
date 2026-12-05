@@ -113,7 +113,7 @@ public class SpawnReplacer {
     public static Map<BeehiveBlockEntity, CompoundTag> beehivesToUpdate = new HashMap<>();
     public static void handleBeehiveData(BlockEntity blockEntity) {
         if(blockEntity instanceof BeehiveBlockEntity beehiveBlockEntity) {
-            CompoundTag beehiveData = beehiveBlockEntity.serializeNBT();
+            CompoundTag beehiveData = beehiveBlockEntity.saveWithFullMetadata();
             ListTag stored = beehiveData.getList("Bees", 10);
             for (Tag beeData : stored) {
                 CompoundTag entityData = ((CompoundTag) beeData).getCompound("EntityData");

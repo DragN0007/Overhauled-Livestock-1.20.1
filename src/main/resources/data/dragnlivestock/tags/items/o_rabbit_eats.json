@@ -6,22 +6,9 @@
     "minecraft:apple",
     "minecraft:melon_slice",
     "minecraft:sweet_berries",
-
-    {
-      "id": "#forge:vegetables",
-      "required": false
-    },
-
-    {
-      "id": "#forge:wheat",
-      "required": false
-    },
-
+    {"id": "#forge:vegetables", "required": false},
+    {"id": "#forge:wheat", "required": false},
     {"id": "#tfc:foods/grains", "required": false},
-
-    {
-      "id": "#tfc:foods/vegetables",
-      "required": false
-    }
+    {"id": "#tfc:foods/vegetables", "required": false}
   ]
 }
