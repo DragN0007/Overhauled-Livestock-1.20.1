@@ -14,11 +14,7 @@ import net.minecraftforge.registries.RegistryObject;
 import java.util.function.Supplier;
 
 public class LOBlocks {
-    public static final DeferredRegister<Block> BLOCKS
-            = DeferredRegister.create(ForgeRegistries.BLOCKS, LivestockOverhaul.MODID);
-
-//    public static final RegistryObject<Block> FISH_TRAP = registerBlock("fish_trap",
-//            () -> new FishTrapBlock());
+    public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, LivestockOverhaul.MODID);
 
     public static final RegistryObject<Block> ANIMAL_CRATE = registerBlockWithoutItem("animal_crate", AnimalCrate::new);
 

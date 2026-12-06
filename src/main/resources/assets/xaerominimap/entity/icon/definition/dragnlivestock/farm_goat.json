@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "default": "normal_sprite:dragnlivestock/farm_goat/brown.png",
+    "dragnlivestock:textures/entity/farm_goat/bay.png": "normal_sprite:dragnlivestock/farm_goat/bay.png",
+    "dragnlivestock:textures/entity/farm_goat/beige.png": "normal_sprite:dragnlivestock/farm_goat/beige.png",
+    "dragnlivestock:textures/entity/farm_goat/bezoar.png": "normal_sprite:dragnlivestock/farm_goat/bezoar.png",
+    "dragnlivestock:textures/entity/farm_goat/black.png": "normal_sprite:dragnlivestock/farm_goat/black.png",
+    "dragnlivestock:textures/entity/farm_goat/blue.png": "normal_sprite:dragnlivestock/farm_goat/blue.png",
+    "dragnlivestock:textures/entity/farm_goat/brown.png": "normal_sprite:dragnlivestock/farm_goat/brown.png",
+    "dragnlivestock:textures/entity/farm_goat/caramel.png": "normal_sprite:dragnlivestock/farm_goat/caramel.png",
+    "dragnlivestock:textures/entity/farm_goat/chamoisee.png": "normal_sprite:dragnlivestock/farm_goat/chamoisee.png",
+    "dragnlivestock:textures/entity/farm_goat/chocolate.png": "normal_sprite:dragnlivestock/farm_goat/chocolate.png",
+    "dragnlivestock:textures/entity/farm_goat/cou_blanc.png": "normal_sprite:dragnlivestock/farm_goat/cou_blanc.png",
+    "dragnlivestock:textures/entity/farm_goat/cou_noir.png": "normal_sprite:dragnlivestock/farm_goat/cou_noir.png",
+    "dragnlivestock:textures/entity/farm_goat/cream.png": "normal_sprite:dragnlivestock/farm_goat/cream.png",
+    "dragnlivestock:textures/entity/farm_goat/gold.png": "normal_sprite:dragnlivestock/farm_goat/gold.png",
+    "dragnlivestock:textures/entity/farm_goat/grey.png": "normal_sprite:dragnlivestock/farm_goat/grey.png",
+    "dragnlivestock:textures/entity/farm_goat/lilac.png": "normal_sprite:dragnlivestock/farm_goat/lilac.png",
+    "dragnlivestock:textures/entity/farm_goat/mahogany.png": "normal_sprite:dragnlivestock/farm_goat/mahogany.png",
+    "dragnlivestock:textures/entity/farm_goat/red.png": "normal_sprite:dragnlivestock/farm_goat/red.png",
+    "dragnlivestock:textures/entity/farm_goat/silver.png": "normal_sprite:dragnlivestock/farm_goat/silver.png",
+    "dragnlivestock:textures/entity/farm_goat/silver_bezoar.png": "normal_sprite:dragnlivestock/farm_goat/silver_bezoar.png",
+    "dragnlivestock:textures/entity/farm_goat/tan.png": "normal_sprite:dragnlivestock/farm_goat/tan.png",
+    "dragnlivestock:textures/entity/farm_goat/two_toned.png": "normal_sprite:dragnlivestock/farm_goat/two_toned.png",
+    "dragnlivestock:textures/entity/farm_goat/white.png": "normal_sprite:dragnlivestock/farm_goat/white.png"
+  },
+  "variantMethod" : "xaero.hud.minimap.radar.icon.definition.BuiltInRadarIconDefinitions.getVariant"
+}

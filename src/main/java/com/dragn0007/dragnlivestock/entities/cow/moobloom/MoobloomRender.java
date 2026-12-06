@@ -90,33 +90,19 @@ public class MoobloomRender extends GeoEntityRenderer<Moobloom> {
             udders.ifPresent(b -> b.setScaleZ(1.0F));
         }
 
-        if (!(animatable.getHornVariant() == 0)) {
-            if (!isReRender) horn_connection.ifPresent(b -> b.setScaleY(2.0F));
-        } else {
-            horn_connection.ifPresent(b -> b.setScaleY(1.0F));
-        }
+        if (!(animatable.getHornVariant() == 0)) if (!isReRender) horn_connection.ifPresent(b -> b.setScaleY(2.0F));
+        else horn_connection.ifPresent(b -> b.setScaleY(1.0F));
 
-        if (animatable.getHornVariant() == 1) {
-            horns_1.ifPresent(b -> b.setHidden(false));
-        } else if (animatable.getHornVariant() == 2) {
-            horns_2.ifPresent(b -> b.setHidden(false));
-        } else if (animatable.getHornVariant() == 3) {
-            horns_3.ifPresent(b -> b.setHidden(false));
-        } else if (animatable.getHornVariant() == 4) {
-            horns_4.ifPresent(b -> b.setHidden(false));
-        } else if (animatable.getHornVariant() == 5) {
-            horns_5.ifPresent(b -> b.setHidden(false));
-        } else if (animatable.getHornVariant() == 6) {
-            horns_6.ifPresent(b -> b.setHidden(false));
-        } else if (animatable.getHornVariant() == 7) {
-            horns_7.ifPresent(b -> b.setHidden(false));
-        } else if (animatable.getHornVariant() == 8) {
-            horns_8.ifPresent(b -> b.setHidden(false));
-        } else if (animatable.getHornVariant() == 9) {
-            horns_9.ifPresent(b -> b.setHidden(false));
-        } else if (animatable.getHornVariant() == 10) {
-            horns_10.ifPresent(b -> b.setHidden(false));
-        }
+        if (animatable.getHornVariant() == 1) {horns_1.ifPresent(b -> b.setHidden(false));
+        } else if (animatable.getHornVariant() == 2) {horns_2.ifPresent(b -> b.setHidden(false));
+        } else if (animatable.getHornVariant() == 3) {horns_3.ifPresent(b -> b.setHidden(false));
+        } else if (animatable.getHornVariant() == 4) {horns_4.ifPresent(b -> b.setHidden(false));
+        } else if (animatable.getHornVariant() == 5) {horns_5.ifPresent(b -> b.setHidden(false));
+        } else if (animatable.getHornVariant() == 6) {horns_6.ifPresent(b -> b.setHidden(false));
+        } else if (animatable.getHornVariant() == 7) {horns_7.ifPresent(b -> b.setHidden(false));
+        } else if (animatable.getHornVariant() == 8) {horns_8.ifPresent(b -> b.setHidden(false));
+        } else if (animatable.getHornVariant() == 9) {horns_9.ifPresent(b -> b.setHidden(false));
+        } else if (animatable.getHornVariant() == 10) {horns_10.ifPresent(b -> b.setHidden(false));}
 
         super.preRender(poseStack, this.animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
     }

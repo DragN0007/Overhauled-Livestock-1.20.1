@@ -73,13 +73,9 @@ public class OCowModel extends DefaultedEntityGeoModel<OCow> {
 
     @Override
     public ResourceLocation getModelResource(OCow object) {
-        if (object.isBaby()) {
-            return BABY;
-        } else if (object.isMale()) {
-            return MALE;
-        } else {
-            return FEMALE;
-        }
+        if (object.isBaby()) {return BABY;
+        } else if (object.isMale()) {return MALE;
+        } else {return FEMALE;}
     }
 
     @Override

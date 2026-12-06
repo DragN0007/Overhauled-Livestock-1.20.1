@@ -181,7 +181,7 @@ public class FarmGoat extends AbstractOMount implements GeoEntity, Taggable {
 				player.playSound(SoundEvents.SHEEP_SHEAR, 1.0F, 1.0F);
 				this.setSheared(true);
 				this.dropWoolByColorAndMarking();
-				itemstack.hurtAndBreak(1, player, (p_43076_) -> p_43076_.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+				if (!player.isCreative()) itemstack.hurtAndBreak(1, player, (p_43076_) -> p_43076_.broadcastBreakEvent(EquipmentSlot.MAINHAND));
 				regrowWoolCounter = 0;
 				return InteractionResult.sidedSuccess(this.level().isClientSide);
 			}

@@ -807,12 +807,8 @@ public class OHorse extends AbstractOMount implements GeoEntity {
 	public void setReindeerVariant(int reindeerVariant) {this.entityData.set(REINDEER_VARIANT, reindeerVariant);}
 
 	public enum Feathering {
-		NONE,
-		HALF,
-		FULL;
-		public Feathering next() {
-			return Feathering.values()[(this.ordinal() + 1) % Feathering.values().length];
-		}
+		NONE, HALF, FULL;
+		public Feathering next() {return Feathering.values()[(this.ordinal() + 1) % Feathering.values().length];}
 	}
 	public static final EntityDataAccessor<Integer> FEATHERING = SynchedEntityData.defineId(OHorse.class, EntityDataSerializers.INT);
 	public int getFeathering() {return this.entityData.get(FEATHERING);}
@@ -930,9 +926,7 @@ public class OHorse extends AbstractOMount implements GeoEntity {
 				boolean useServerCoats = false;
 				if (this.level().getServer() instanceof DedicatedServer dedicatedServer) {
 					MinecraftServer.ServerResourcePackInfo serverResourcePackInfo = dedicatedServer.getProperties().serverResourcePackInfo.orElse(null);
-					if (serverResourcePackInfo != null) {
-						useServerCoats = !serverResourcePackInfo.url().isEmpty();
-					}
+					if (serverResourcePackInfo != null) useServerCoats = !serverResourcePackInfo.url().isEmpty();
 				}
 				LONetwork.INSTANCE.send(PacketDistributor.TRACKING_ENTITY.with(() -> this), new LONetwork.TextureRequest(id, folderName, useServerCoats));
 			} else {
