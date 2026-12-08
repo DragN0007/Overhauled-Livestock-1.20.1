@@ -146,22 +146,19 @@ public class ForgeEvent {
             CompoundTag tag = stack.getOrCreateTag();
             if (entity.getOwnerUUID() != player.getUUID()) {
                 String ownerUUID = stack.getTag().getString("ownerUUID");
-                if (!ownerUUID.isEmpty()) {
+                if (!ownerUUID.isEmpty() && entity.getUUID().toString() == tag.getString("mount_uuid")) {
                     String name = stack.getTag().getString("mount_name");
                     tag.putString("mount_name", entity.getName().getString());
+                    tag.putString("mount_uuid", entity.getUUID().toString());
                     tag.putBoolean("has_mount", true);
                     tag.putString("ownerUUID", player.getUUID().toString());
                     tag.putString("owner_name", player.getName().getString());
+
                     entity.setOwnerUUID(player.getUUID());
                     player.displayClientMessage(Component.translatable(name + " has been transferred to you!").withStyle(ChatFormatting.GOLD), true);
                     if (entity.getOwner() instanceof Player ownerPlayer)
                         ownerPlayer.displayClientMessage(Component.translatable(name + " has been transferred!").withStyle(ChatFormatting.GOLD), true);
                 }
-            } else {
-                tag.putString("mount_name", entity.getName().getString());
-                tag.putBoolean("has_mount", true);
-                tag.putString("ownerUUID", player.getUUID().toString());
-                tag.putString("owner_name", player.getName().getString());
             }
         }
     }

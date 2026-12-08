@@ -31,6 +31,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
@@ -113,6 +114,9 @@ public class OHorse extends AbstractOMount implements GeoEntity {
 				.add(Attributes.MOVEMENT_SPEED, 0.255F)
 				.add(Attributes.ATTACK_DAMAGE, 1D);
 	}
+
+	@Override
+	protected void randomizeAttributes(RandomSource pRandom) {}
 
 	public void randomizeOHorseAttributes() {
 		this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(this.generateRandomOHorseMaxHealth());

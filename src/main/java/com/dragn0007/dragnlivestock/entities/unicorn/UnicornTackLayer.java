@@ -46,7 +46,7 @@ public class UnicornTackLayer extends GeoRenderLayer<Unicorn> {
         ItemStack armorItemStack = armorSlots.get(2);
 
         ResourceLocation resourceLocation = null;
-        if (saddleStack.isEmpty() && armorItemStack.isEmpty() && decorStack.isEmpty()) return;
+        if (saddleStack.isEmpty() && armorItemStack.isEmpty() && decorStack.isEmpty() && animatable.getFlowerItem() == null) return;
 
         if(!saddleStack.isEmpty()) {
             if (saddleStack.getItem() instanceof SaddleItem saddleItem && !animatable.isWearingHarness()) {
@@ -177,6 +177,56 @@ public class UnicornTackLayer extends GeoRenderLayer<Unicorn> {
                             animatable,
                             renderType1,
                             bufferSource.getBuffer(renderType1), partialTick, packedLight, OverlayTexture.NO_OVERLAY,
+                            1, 1, 1, 1);
+                }
+            }
+        }
+
+        if (animatable.getFlowerItem() != null) {
+            if (animatable.getFlowerItem().is(LOTags.Items.HAIR_FLOWERS)) {
+                if (animatable.getFlowerType() == 0) {
+                    resourceLocation = new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/horse/decor/" + animatable.getFlowerItem().getItem() + "_mane.png");
+                    RenderType renderFlowerDecor = RenderType.entityCutout(resourceLocation);
+                    getRenderer().reRender(getDefaultBakedModel(animatable),
+                            poseStack,
+                            bufferSource,
+                            animatable,
+                            renderFlowerDecor,
+                            bufferSource.getBuffer(renderFlowerDecor), partialTick, packedLight, OverlayTexture.NO_OVERLAY,
+                            1, 1, 1, 1);
+                }
+
+                if (animatable.getFlowerType() == 1) {
+                    resourceLocation = new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/horse/decor/" + animatable.getFlowerItem().getItem() + "_tail.png");
+                    RenderType renderFlowerDecor = RenderType.entityCutout(resourceLocation);
+                    getRenderer().reRender(getDefaultBakedModel(animatable),
+                            poseStack,
+                            bufferSource,
+                            animatable,
+                            renderFlowerDecor,
+                            bufferSource.getBuffer(renderFlowerDecor), partialTick, packedLight, OverlayTexture.NO_OVERLAY,
+                            1, 1, 1, 1);
+                }
+
+                if (animatable.getFlowerType() == 2) {
+                    resourceLocation = new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/horse/decor/" + animatable.getFlowerItem().getItem() + "_tail.png");
+                    RenderType renderFlowerDecor = RenderType.entityCutout(resourceLocation);
+                    getRenderer().reRender(getDefaultBakedModel(animatable),
+                            poseStack,
+                            bufferSource,
+                            animatable,
+                            renderFlowerDecor,
+                            bufferSource.getBuffer(renderFlowerDecor), partialTick, packedLight, OverlayTexture.NO_OVERLAY,
+                            1, 1, 1, 1);
+
+                    resourceLocation = new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/horse/decor/" + animatable.getFlowerItem().getItem() + "_mane.png");
+                    RenderType renderFlowerManeDecor = RenderType.entityCutout(resourceLocation);
+                    getRenderer().reRender(getDefaultBakedModel(animatable),
+                            poseStack,
+                            bufferSource,
+                            animatable,
+                            renderFlowerManeDecor,
+                            bufferSource.getBuffer(renderFlowerManeDecor), partialTick, packedLight, OverlayTexture.NO_OVERLAY,
                             1, 1, 1, 1);
                 }
             }

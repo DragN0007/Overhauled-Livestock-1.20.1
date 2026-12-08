@@ -28,6 +28,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -124,6 +125,9 @@ public class OCow extends AbstractOMount implements GeoEntity, Taggable {
 		return new Vec3(0D, (double)this.getEyeHeight() * 1.0F, (double)(this.getBbWidth() * 0.9F));
 		//              ^ Side offset                      ^ Height offset                   ^ Length offset
 	}
+
+	@Override
+	protected void randomizeAttributes(RandomSource pRandom) {}
 
 	public static AttributeSupplier.Builder createAttributes() {
 		return Mob.createMobAttributes()
