@@ -23,12 +23,12 @@
     {
       "type": "patchouli:crafting",
       "recipe": "dragnlivestock:green_brand_tag",
-      "recipe2": "dragnlivestock:grey_brand_tag"
+      "recipe2": "dragnlivestock:gray_brand_tag"
     },
     {
       "type": "patchouli:crafting",
       "recipe": "dragnlivestock:light_blue_brand_tag",
-      "recipe2": "dragnlivestock:light_grey_brand_tag"
+      "recipe2": "dragnlivestock:light_gray_brand_tag"
     },
     {
       "type": "patchouli:crafting",
