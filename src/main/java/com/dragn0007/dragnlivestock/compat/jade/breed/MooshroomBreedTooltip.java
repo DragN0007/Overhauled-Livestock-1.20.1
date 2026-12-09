@@ -1,7 +1,6 @@
 package com.dragn0007.dragnlivestock.compat.jade.breed;
 
 import com.dragn0007.dragnlivestock.LivestockOverhaul;
-import com.dragn0007.dragnlivestock.entities.cow.OCow;
 import com.dragn0007.dragnlivestock.entities.cow.mooshroom.OMooshroom;
 import com.dragn0007.dragnlivestock.util.LOUtils;
 import net.minecraft.network.chat.Component;
