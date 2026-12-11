@@ -239,29 +239,6 @@ public class SpawnReplacer {
                             while (oHorse.getEyeVariant() == 10);
                         }
 
-                        if (LivestockOverhaulCommonConfig.DYNAMIC_RESOURCE_SPAWNS.get() && random.nextDouble() <= LivestockOverhaulCommonConfig.DYNAMIC_RESOURCE_SPAWN_PERCENT.get()) {
-                            if (!(oHorse.level().getServer()).isSingleplayer()) {
-                                int id = oHorse.getId();
-                                String folderName = "base_colors/horse";
-                                boolean useServerCoats = false;
-                                if (oHorse.level().getServer() instanceof DedicatedServer dedicatedServer) {
-                                    MinecraftServer.ServerResourcePackInfo serverResourcePackInfo = dedicatedServer.getProperties().serverResourcePackInfo.orElse(null);
-                                    if (serverResourcePackInfo != null) {
-                                        useServerCoats = !serverResourcePackInfo.url().isEmpty();
-                                    }
-                                }
-                                LONetwork.INSTANCE.send(PacketDistributor.TRACKING_ENTITY.with(() -> oHorse), new LONetwork.TextureRequest(id, folderName, useServerCoats));
-                            } else {
-                                oHorse.setVariantTexture(String.valueOf(LOUtils.getRandomClientCoat("base_colors/horse")));
-                                oHorse.setOverlayVariantTexture(String.valueOf(LOUtils.getRandomClientPattern("pattern_overlays/horse")));
-                            }
-
-                            if (oHorse.getTextureResource().contains("missingno"))
-                                oHorse.setVariantTexture(OHorseModel.Variant.variantFromOrdinal(oHorse.getVariant()).resourceLocation.toString());
-                            if (oHorse.getOverlayLocation().contains("missingno"))
-                                oHorse.setOverlayVariantTexture(EquineMarkingOverlay.overlayFromOrdinal(oHorse.getOverlayVariant()).resourceLocation.toString());
-                        }
-
                         //discard vanilla horse once it's been successfully replaced on client and server
                         if (level.isClientSide) animal.remove(Entity.RemovalReason.DISCARDED);
                         animal.remove(Entity.RemovalReason.DISCARDED);

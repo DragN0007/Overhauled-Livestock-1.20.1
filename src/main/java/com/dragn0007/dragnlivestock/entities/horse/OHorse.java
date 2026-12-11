@@ -908,27 +908,8 @@ public class OHorse extends AbstractOMount implements GeoEntity {
 			this.setFeathering(random.nextInt(Feathering.values().length));
 		}
 
-		if (LivestockOverhaulCommonConfig.EYES_BY_COLOR.get()) {
-			this.setEyeColorByChance();
-		} else {
-			this.setEyeVariant(random.nextInt(EquineMarkingOverlay.values().length));
-		}
-
-		if (LivestockOverhaulCommonConfig.DYNAMIC_RESOURCE_SPAWNS.get() && random.nextDouble() <= LivestockOverhaulCommonConfig.DYNAMIC_RESOURCE_SPAWN_PERCENT.get()) {
-			if(!this.level().isClientSide()) {
-				int id = this.getId();
-				String coatDirectory = "base_colors/horse";
-				String patternDirectory = "pattern_overlays/horse";
-
-				boolean useServerCoats = false;
-				if(this.getServer() instanceof DedicatedServer dedicatedServer) {
-					MinecraftServer.ServerResourcePackInfo serverResourcePackInfo = dedicatedServer.getProperties().serverResourcePackInfo.orElse(null);
-					if (serverResourcePackInfo != null)
-						useServerCoats = dedicatedServer.isDedicatedServer() && !serverResourcePackInfo.url().equals("");
-				}
-				LONetwork.INSTANCE.send(PacketDistributor.TRACKING_ENTITY.with(() -> this), new LONetwork.TextureRequest(id, coatDirectory, useServerCoats));
-			}
-		}
+		if (LivestockOverhaulCommonConfig.EYES_BY_COLOR.get()) this.setEyeColorByChance();
+		else this.setEyeVariant(random.nextInt(EquineMarkingOverlay.values().length));
 
 		this.setManeType(this.getRandom().nextInt(1,3));
 		this.setTailType(this.getRandom().nextInt(1,3));
@@ -1860,4 +1841,37 @@ public class OHorse extends AbstractOMount implements GeoEntity {
 		}
 	}
 
+	@Override
+	public void onAddedToWorld() {
+		super.onAddedToWorld();
+		if(!this.level().isClientSide() && LivestockOverhaulCommonConfig.DYNAMIC_RESOURCE_SPAWNS.get()) {
+			int id = this.getId();
+
+			if (random.nextDouble() <= LivestockOverhaulCommonConfig.DYNAMIC_RESOURCE_SPAWN_PERCENT.get()) {
+				if (!this.level().isClientSide()) {
+					String coatDirectory = "base_colors/horse";
+					if (this.getServer() instanceof DedicatedServer dedicatedServer) {
+						MinecraftServer.ServerResourcePackInfo serverResourcePackInfo = dedicatedServer.getProperties().serverResourcePackInfo.orElse(null);
+						if (serverResourcePackInfo != null)
+							LONetwork.INSTANCE.send(PacketDistributor.TRACKING_ENTITY.with(() -> this), new LONetwork.TextureRequest(id, coatDirectory, true));
+					} else {
+						this.setVariantTexture(LOUtils.getRandomClientCoat(coatDirectory).toString());
+					}
+				}
+			}
+
+			if (random.nextDouble() <= LivestockOverhaulCommonConfig.DYNAMIC_RESOURCE_PATTERN_SPAWN_PERCENT.get()) {
+				if (!this.level().isClientSide()) {
+					String patternDirectory = "pattern_overlays/horse";
+					if (this.getServer() instanceof DedicatedServer dedicatedServer) {
+						MinecraftServer.ServerResourcePackInfo serverResourcePackInfo = dedicatedServer.getProperties().serverResourcePackInfo.orElse(null);
+						if (serverResourcePackInfo != null)
+							LONetwork.INSTANCE.send(PacketDistributor.TRACKING_ENTITY.with(() -> this), new LONetwork.TextureRequest(id, patternDirectory, true));
+					} else {
+						this.setOverlayVariantTexture(LOUtils.getRandomClientCoat(patternDirectory).toString());
+					}
+				}
+			}
+		}
+	}
 }

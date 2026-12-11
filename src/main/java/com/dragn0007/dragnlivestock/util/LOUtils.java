@@ -48,30 +48,6 @@ public class LOUtils {
         return allTextures.get(random.nextInt(allTextures.size()));
     }
 
-    public static ResourceLocation getRandomClientPattern(String folderName) {
-        PackRepository packRepository = Minecraft.getInstance().getResourcePackRepository();
-        List<ResourceLocation> allTextures = new ArrayList<>();
-        for(Pack pack: packRepository.getSelectedPacks()) {
-            if(pack.getId().equals("vanilla") || pack.getId().equals("mod_resources")) continue;
-
-            try(PackResources packResources = pack.open()) {
-                Set<String> namespaces = packResources.getNamespaces(PackType.CLIENT_RESOURCES);
-                for(String namespace : namespaces) {
-                    packResources.listResources(PackType.CLIENT_RESOURCES, namespace, folderName, (resourceLocation, inputStreamIoSupplier) -> {
-                        if(resourceLocation.toString().endsWith(".png")) allTextures.add(resourceLocation);
-                    });
-                }
-            } catch (Exception e) {
-                LivestockOverhaul.LOGGER.error("Failed to randomly get a client coat from: " + folderName);
-                return MissingTextureAtlasSprite.getLocation();
-            }
-        } if(allTextures.isEmpty()) {
-            LivestockOverhaul.LOGGER.error("Failed to randomly get a client coat from: " + folderName + ", nothing found in folder.");
-            return MissingTextureAtlasSprite.getLocation();
-        }
-        return allTextures.get(random.nextInt(allTextures.size()));
-    }
-
     public static ResourceLocation getRandomServerCoat(String folderName) {
         PackRepository packRepository = Minecraft.getInstance().getResourcePackRepository();
         List<ResourceLocation> allTextures = new ArrayList<>();

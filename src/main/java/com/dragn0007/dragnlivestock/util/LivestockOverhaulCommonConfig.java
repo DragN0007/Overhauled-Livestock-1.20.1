@@ -81,6 +81,7 @@ public class LivestockOverhaulCommonConfig {
     public static final ForgeConfigSpec.BooleanValue ALLOW_CRATE_PLACING;
     public static final ForgeConfigSpec.BooleanValue DYNAMIC_RESOURCE_SPAWNS;
     public static final ForgeConfigSpec.ConfigValue<Double> DYNAMIC_RESOURCE_SPAWN_PERCENT;
+    public static final ForgeConfigSpec.ConfigValue<Double> DYNAMIC_RESOURCE_PATTERN_SPAWN_PERCENT;
     public static final ForgeConfigSpec.BooleanValue CREATIVE_BRANDING;
     public static final ForgeConfigSpec.BooleanValue CREATIVE_SNIPPING;
     public static final ForgeConfigSpec.BooleanValue QUALITY;
@@ -333,8 +334,10 @@ public class LivestockOverhaulCommonConfig {
                 "[GitHub Repository](https://github.com/DragN0007/Overhauled-Livestock-1.20.1/blob/master/README.md)");
         DYNAMIC_RESOURCE_SPAWNS = BUILDER.comment("Should coats & patterns from custom Dynamic Resource packs be able to spawn naturally?")
                 .define("Naturally-Spawning Coats & Patterns", true);
-        DYNAMIC_RESOURCE_SPAWN_PERCENT = BUILDER.comment("Chance of a Dynamic Resource coat or pattern spawning naturally. Default is 0.10 (10%).")
+        DYNAMIC_RESOURCE_SPAWN_PERCENT = BUILDER.comment("Chance of a Dynamic Resource coat spawning naturally. Default is 0.10 (10%).")
                 .define("Natural Coat Chance", 0.10);
+        DYNAMIC_RESOURCE_PATTERN_SPAWN_PERCENT = BUILDER.comment("Chance of a Dynamic Resource pattern spawning naturally. Default is 0.10 (10%).")
+                .define("Natural Pattern Chance", 0.10);
         BUILDER.pop();
 
         BUILDER.push("Wagons");

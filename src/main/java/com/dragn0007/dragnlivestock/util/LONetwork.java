@@ -139,24 +139,25 @@ public class LONetwork {
     public static class ApplyTexture {
         public final int id;
         public final ResourceLocation coat;
+        public final boolean base_coat;
 
-        public ApplyTexture(int id, ResourceLocation coat) {
+        public ApplyTexture(int id, ResourceLocation coat, boolean base_coat) {
             this.id = id;
             this.coat = coat;
-            System.out.println("ApplyTexture: main");
+            this.base_coat = base_coat;
         }
 
         public static void encode(ApplyTexture msg, FriendlyByteBuf buf) {
             buf.writeInt(msg.id);
             buf.writeResourceLocation(msg.coat);
-            System.out.println("ApplyTexture: encode");
+            buf.writeBoolean(msg.base_coat);
         }
 
         public static ApplyTexture decode(FriendlyByteBuf buf) {
             int id = buf.readInt();
             ResourceLocation coat = buf.readResourceLocation();
-            System.out.println("ApplyTexture: decode");
-            return new ApplyTexture(id, coat);
+            boolean base_coat = buf.readBoolean();
+            return new ApplyTexture(id, coat, base_coat);
         }
 
         public static void handle(ApplyTexture msg, Supplier<NetworkEvent.Context> contextSupplier) {
@@ -166,8 +167,8 @@ public class LONetwork {
                 if(serverPlayer != null) {
                     Entity entity = serverPlayer.level().getEntity(msg.id);
                     if(entity instanceof OHorse abstractSteed) {
-                        abstractSteed.setVariantTexture(String.valueOf(msg.coat));
-                        System.out.println("ApplyTexture: setVariantTexture");
+                        if (msg.base_coat) abstractSteed.setVariantTexture(String.valueOf(msg.coat));
+                        else abstractSteed.setOverlayVariantTexture(String.valueOf(msg.coat));
                     }
                 }
             });
@@ -184,32 +185,28 @@ public class LONetwork {
             this.id = id;
             this.folderName = folderName;
             this.useServerCoats = useServerCoats;
-            System.out.println("TextureRequest: main");
         }
 
         public static void encode(TextureRequest msg, FriendlyByteBuf buf) {
             buf.writeInt(msg.id);
             buf.writeUtf(msg.folderName);
             buf.writeBoolean(msg.useServerCoats);
-            System.out.println("TextureRequest: encode");
         }
 
         public static TextureRequest decode(FriendlyByteBuf buf) {
             int id = buf.readInt();
             String folderName = buf.readUtf();
             boolean useServerCoats = buf.readBoolean();
-            System.out.println("TextureRequest: decode");
             return new TextureRequest(id, folderName, useServerCoats);
         }
 
         public static void handle(TextureRequest msg, Supplier<NetworkEvent.Context> contextSupplier) {
             NetworkEvent.Context ctx = contextSupplier.get();
-            System.out.println("TextureRequest: handle");
             ctx.enqueueWork(() -> {
                 LocalPlayer player = Minecraft.getInstance().player;
                 if(player != null) {
                     ResourceLocation coat = msg.useServerCoats ? LOUtils.getRandomServerCoat(msg.folderName) : LOUtils.getRandomClientCoat(msg.folderName);
-                    INSTANCE.sendToServer(new ApplyTexture(msg.id, coat));
+                    INSTANCE.sendToServer(new ApplyTexture(msg.id, coat, msg.folderName.contains("base_colors")));
                 }
             });
             ctx.setPacketHandled(true);

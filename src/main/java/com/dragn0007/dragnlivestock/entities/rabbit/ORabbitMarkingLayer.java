@@ -1,6 +1,7 @@
 package com.dragn0007.dragnlivestock.entities.rabbit;
 
 import com.dragn0007.dragnlivestock.LivestockOverhaul;
+import com.dragn0007.dragnlivestock.entities.util.marking_layer.EquineMarkingOverlay;
 import com.dragn0007.dragnlivestock.util.LivestockOverhaulClientConfig;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -48,14 +49,26 @@ public class ORabbitMarkingLayer extends GeoRenderLayer<ORabbit> {
         }
 
         if (animatable.getOverlayVariant() == 0 || animatable.isBaby()) return;
-        RenderType renderMarkingType = RenderType.entityCutout(this.getTexture(animatable));
-        getRenderer().reRender(getDefaultBakedModel(animatable),
-                poseStack,
-                bufferSource,
-                animatable,
-                renderMarkingType,
-                bufferSource.getBuffer(renderMarkingType), partialTick, packedLight, OverlayTexture.NO_OVERLAY,
-                1, 1, 1, 1);
+        if (animatable.getOverlayLocation().equals(Overlay.overlayFromOrdinal(animatable.getOverlayVariant()).toString())) {
+            Overlay overlay = Overlay.overlayFromOrdinal(animatable.getOverlayVariant());
+            RenderType renderMarkingType = RenderType.entityCutout(overlay.resourceLocation);
+            getRenderer().reRender(
+                    getDefaultBakedModel(animatable), poseStack, bufferSource,
+                    animatable, renderMarkingType, bufferSource.getBuffer(renderMarkingType),
+                    partialTick, packedLight, OverlayTexture.NO_OVERLAY,
+                    1.0F, 1.0F, 1.0F, 1.0F
+            );
+        }
+
+        if (!animatable.getOverlayLocation().equals(Overlay.overlayFromOrdinal(animatable.getOverlayVariant()).toString())) {
+            RenderType renderMarkingTypeDynamic = RenderType.entityCutout(this.getTexture(animatable));
+            getRenderer().reRender(
+                    getDefaultBakedModel(animatable), poseStack, bufferSource,
+                    animatable, renderMarkingTypeDynamic, bufferSource.getBuffer(renderMarkingTypeDynamic),
+                    partialTick, packedLight, OverlayTexture.NO_OVERLAY,
+                    1.0F, 1.0F, 1.0F, 1.0F
+            );
+        }
     }
 
     public enum Overlay {
