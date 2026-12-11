@@ -24,6 +24,8 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 import java.util.function.Supplier;
 
+import static com.ibm.icu.text.PluralRules.Operand.e;
+
 @Mod.EventBusSubscriber(modid = LivestockOverhaul.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class LONetwork {
 
@@ -141,17 +143,19 @@ public class LONetwork {
         public ApplyTexture(int id, ResourceLocation coat) {
             this.id = id;
             this.coat = coat;
+            System.out.println("ApplyTexture: main");
         }
 
         public static void encode(ApplyTexture msg, FriendlyByteBuf buf) {
             buf.writeInt(msg.id);
             buf.writeResourceLocation(msg.coat);
+            System.out.println("ApplyTexture: encode");
         }
 
         public static ApplyTexture decode(FriendlyByteBuf buf) {
             int id = buf.readInt();
             ResourceLocation coat = buf.readResourceLocation();
-
+            System.out.println("ApplyTexture: decode");
             return new ApplyTexture(id, coat);
         }
 
@@ -163,6 +167,7 @@ public class LONetwork {
                     Entity entity = serverPlayer.level().getEntity(msg.id);
                     if(entity instanceof OHorse abstractSteed) {
                         abstractSteed.setVariantTexture(String.valueOf(msg.coat));
+                        System.out.println("ApplyTexture: setVariantTexture");
                     }
                 }
             });
@@ -179,24 +184,27 @@ public class LONetwork {
             this.id = id;
             this.folderName = folderName;
             this.useServerCoats = useServerCoats;
+            System.out.println("TextureRequest: main");
         }
 
         public static void encode(TextureRequest msg, FriendlyByteBuf buf) {
             buf.writeInt(msg.id);
             buf.writeUtf(msg.folderName);
             buf.writeBoolean(msg.useServerCoats);
+            System.out.println("TextureRequest: encode");
         }
 
         public static TextureRequest decode(FriendlyByteBuf buf) {
             int id = buf.readInt();
             String folderName = buf.readUtf();
             boolean useServerCoats = buf.readBoolean();
-
+            System.out.println("TextureRequest: decode");
             return new TextureRequest(id, folderName, useServerCoats);
         }
 
         public static void handle(TextureRequest msg, Supplier<NetworkEvent.Context> contextSupplier) {
             NetworkEvent.Context ctx = contextSupplier.get();
+            System.out.println("TextureRequest: handle");
             ctx.enqueueWork(() -> {
                 LocalPlayer player = Minecraft.getInstance().player;
                 if(player != null) {

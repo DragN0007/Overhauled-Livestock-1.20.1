@@ -110,9 +110,7 @@ public class LivestockOverhaul {
         }
     }
 
-    public static ResourceLocation id(String path) {
-        return new ResourceLocation(MODID, path);
-    }
+    public static ResourceLocation id(String path) {return new ResourceLocation(MODID, path);}
 }
  /*
  * Generative AI Usage Terms

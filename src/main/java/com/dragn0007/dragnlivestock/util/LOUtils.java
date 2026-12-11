@@ -81,9 +81,8 @@ public class LOUtils {
             try(PackResources packResources = pack.open()) {
                 Set<String> namespaces = packResources.getNamespaces(PackType.CLIENT_RESOURCES);
                 for(String namespace : namespaces) {
-                    packResources.listResources(PackType.CLIENT_RESOURCES, namespace, folderName, (resourceLocation, inputStreamIoSupplier) -> {
-                        allTextures.add(resourceLocation);
-                    });
+                    packResources.listResources(PackType.CLIENT_RESOURCES, namespace, folderName, (resourceLocation, inputStreamIoSupplier) ->
+                            allTextures.add(resourceLocation));
                 }
             } catch (Exception e) {
                 LivestockOverhaul.LOGGER.error("Failed to randomly get server coat from: " + folderName);

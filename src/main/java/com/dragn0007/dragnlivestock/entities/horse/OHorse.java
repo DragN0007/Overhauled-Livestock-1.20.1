@@ -787,9 +787,7 @@ public class OHorse extends AbstractOMount implements GeoEntity {
 		this.entityData.set(VARIANT_TEXTURE, OHorseModel.Variant.variantFromOrdinal(variant).resourceLocation.toString());
 	}
 	public static final EntityDataAccessor<String> VARIANT_TEXTURE = SynchedEntityData.defineId(OHorse.class, EntityDataSerializers.STRING);
-	public String getTextureResource() {
-		return this.entityData.get(VARIANT_TEXTURE);
-	}
+	public String getTextureResource() {return this.entityData.get(VARIANT_TEXTURE);}
 	public void setVariantTexture(String variant) {this.entityData.set(VARIANT_TEXTURE, variant);}
 
 	public static final EntityDataAccessor<Integer> OVERLAY = SynchedEntityData.defineId(OHorse.class, EntityDataSerializers.INT);
@@ -919,37 +917,17 @@ public class OHorse extends AbstractOMount implements GeoEntity {
 		if (LivestockOverhaulCommonConfig.DYNAMIC_RESOURCE_SPAWNS.get() && random.nextDouble() <= LivestockOverhaulCommonConfig.DYNAMIC_RESOURCE_SPAWN_PERCENT.get()) {
 			if(!this.level().isClientSide()) {
 				int id = this.getId();
-				String folderName = "base_colors/horse";
+				String coatDirectory = "base_colors/horse";
+				String patternDirectory = "pattern_overlays/horse";
 
 				boolean useServerCoats = false;
 				if(this.getServer() instanceof DedicatedServer dedicatedServer) {
 					MinecraftServer.ServerResourcePackInfo serverResourcePackInfo = dedicatedServer.getProperties().serverResourcePackInfo.orElse(null);
-					if(serverResourcePackInfo != null) useServerCoats = dedicatedServer.isDedicatedServer() && !serverResourcePackInfo.url().equals("");
+					if (serverResourcePackInfo != null)
+						useServerCoats = dedicatedServer.isDedicatedServer() && !serverResourcePackInfo.url().equals("");
 				}
-
-				LONetwork.INSTANCE.send(PacketDistributor.TRACKING_ENTITY.with(() -> this), new LONetwork.TextureRequest(id, folderName, useServerCoats));
-//					LONetwork.INSTANCE.send(PacketDistributor.TRACKING_ENTITY.with(() -> this), new LONetwork.TextureRequest(id, folderName, useServerCoats));
+				LONetwork.INSTANCE.send(PacketDistributor.TRACKING_ENTITY.with(() -> this), new LONetwork.TextureRequest(id, coatDirectory, useServerCoats));
 			}
-
-
-//			if (!Objects.requireNonNull(this.level().getServer()).isSingleplayer()) {
-//				int id = this.getId();
-//				String folderName = "base_colors/horse";
-//				boolean useServerCoats = false;
-//				if (this.level().getServer() instanceof DedicatedServer dedicatedServer) {
-//					MinecraftServer.ServerResourcePackInfo serverResourcePackInfo = dedicatedServer.getProperties().serverResourcePackInfo.orElse(null);
-//					if (serverResourcePackInfo != null) useServerCoats = !serverResourcePackInfo.url().isEmpty();
-//				}
-//
-//			} else {
-//				this.setVariantTexture(String.valueOf(LOUtils.getRandomClientCoat("base_colors/horse")));
-//				this.setOverlayVariantTexture(String.valueOf(LOUtils.getRandomClientPattern("pattern_overlays/horse")));
-//			}
-
-//			if (this.getTextureResource().contains("missingno"))
-//				this.setVariantTexture(OHorseModel.Variant.variantFromOrdinal(this.getVariant()).resourceLocation.toString());
-//			if (this.getOverlayLocation().contains("missingno"))
-//				this.setOverlayVariantTexture(EquineMarkingOverlay.overlayFromOrdinal(this.getOverlayVariant()).resourceLocation.toString());
 		}
 
 		this.setManeType(this.getRandom().nextInt(1,3));
@@ -967,6 +945,7 @@ public class OHorse extends AbstractOMount implements GeoEntity {
 		this.entityData.define(OVERLAY, 0);
 		this.entityData.define(GENDER, 0);
 		this.entityData.define(VARIANT_TEXTURE, OHorseModel.Variant.BAY.resourceLocation.toString());
+		this.entityData.define(OVERLAY_TEXTURE, EquineMarkingOverlay.NONE.resourceLocation.toString());
 		this.entityData.define(DECOMP, 0);
 		this.entityData.define(MANE_TYPE, 0);
 		this.entityData.define(TAIL_TYPE, 0);
