@@ -85,65 +85,21 @@ public class OHorseModel extends DefaultedEntityGeoModel<OHorse> {
         public static Variant variantFromOrdinal(int variant) { return Variant.values()[variant % Variant.values().length];}
     }
 
-    public enum ReindeerVariant {
-        BAY(new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/reindeer/bay.png")),
-        BLACK(new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/reindeer/black.png")),
-        BLUE(new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/reindeer/blue.png")),
-        CHAMPAGNE(new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/reindeer/champagne.png")),
-        CHESTNUT(new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/reindeer/chestnut.png")),
-        CHOCOLATE(new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/reindeer/chocolate.png")),
-        CREAM(new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/reindeer/cream.png")),
-        GREY(new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/reindeer/grey.png")),
-        IVORY(new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/reindeer/ivory.png")),
-        LIGHT_GREY(new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/reindeer/light_grey.png")),
-        LIVER(new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/reindeer/liver_chestnut.png")),
-        PALAMINO(new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/reindeer/palamino.png")),
-        RED(new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/reindeer/red.png")),
-        SEAL(new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/reindeer/seal.png")),
-        STRAWBERRY(new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/reindeer/strawberry.png")),
-        TAN(new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/reindeer/tan.png")),
-        WHITE(new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/reindeer/white.png"));
-        public final ResourceLocation resourceLocation;
-        ReindeerVariant(ResourceLocation resourceLocation) {this.resourceLocation = resourceLocation;}
-        public static ReindeerVariant reindeerVariantFromOrdinal(int christmasVariant) { return ReindeerVariant.values()[christmasVariant % ReindeerVariant.values().length];}
-    }
-
     public static final ResourceLocation ANIMATION = new ResourceLocation(LivestockOverhaul.MODID, "animations/o_horse.animation.json");
     public static final ResourceLocation BABY_MODEL = new ResourceLocation(LivestockOverhaul.MODID, "geo/horse/baby_o_horse.geo.json");
-    public static final ResourceLocation REINDEER_MODEL = new ResourceLocation(LivestockOverhaul.MODID, "geo/caribou.geo.json");
-
-    LocalDate date = LocalDate.now();
-    Month month = date.getMonth();
-    int day = date.getDayOfMonth();
 
     @Override
     public ResourceLocation getModelResource(OHorse object) {
         if (object.isBaby()) return BABY_MODEL;
-        else if (!object.isBaby() && month == Month.DECEMBER && (day == 24 || day == 25) && LivestockOverhaulCommonConfig.ALLOW_HOLIDAY_EVENTS.get()) return REINDEER_MODEL;
-        return HorseBreeds.breedFromOrdinal(object.getBreed()).resourceLocation;
+        else return HorseBreeds.breedFromOrdinal(object.getBreed()).resourceLocation;
     }
 
     @Override
     public ResourceLocation getTextureResource(OHorse object) {
-//        if (!object.isUndead() && !(object.getDecompVariant() >= 3)) {
-//            if (month == Month.DECEMBER && (day == 24 || day == 25) && LivestockOverhaulCommonConfig.ALLOW_HOLIDAY_EVENTS.get()) {
-//                return object.getReindeerTextureResource();
-//            }
-//            return TEXTURE_CACHE.computeIfAbsent(object.getTextureResource(), ResourceLocation::tryParse);
-//        } else if (object.getDecompVariant() == 4) {
-//            return OHorseBodyLayer.UndeadStage.SKELETAL.resourceLocation;
-//        } else if (object.getDecompVariant() == 5) {
-//            return OHorseBodyLayer.UndeadStage.WITHER.resourceLocation;
-//        } else if (object.getDecompVariant() == 6) {
-//            return OHorseBodyLayer.UndeadStage.STRAY.resourceLocation;
-//        }
-
         return LOUtils.TEXTURE_CACHE.computeIfAbsent(object.getTextureResource(), ResourceLocation::tryParse);
     }
 
     @Override
-    public ResourceLocation getAnimationResource(OHorse animatable) {
-        return ANIMATION;
-    }
+    public ResourceLocation getAnimationResource(OHorse animatable) {return ANIMATION;}
 }
 
