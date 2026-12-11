@@ -820,6 +820,11 @@ public class ORabbit extends TamableAnimal implements GeoEntity {
 					}
 				}
 			}
+
+			if (this.getTextureResource().contains("missingno") || this.getTextureResource() == null)
+				this.setVariantTexture(ORabbitModel.Variant.variantFromOrdinal(this.getVariant()).resourceLocation.toString());
+			if (this.getOverlayLocation().contains("missingno") || this.getOverlayLocation() == null)
+				this.setOverlayVariantTexture(ORabbitMarkingLayer.Overlay.overlayFromOrdinal(this.getOverlayVariant()).resourceLocation.toString());
 		}
 	}
 }

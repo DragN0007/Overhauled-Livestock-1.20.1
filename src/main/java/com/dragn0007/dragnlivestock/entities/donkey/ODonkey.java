@@ -748,6 +748,11 @@ public class ODonkey extends AbstractOMount implements GeoEntity {
 					}
 				}
 			}
+
+			if (this.getTextureResource().contains("missingno") || this.getTextureResource() == null)
+				this.setVariantTexture(ODonkeyModel.Variant.variantFromOrdinal(this.getVariant()).resourceLocation.toString());
+			if (this.getOverlayLocation().contains("missingno") || this.getOverlayLocation() == null)
+				this.setOverlayVariantTexture(EquineMarkingOverlay.overlayFromOrdinal(this.getOverlayVariant()).resourceLocation.toString());
 		}
 	}
 }

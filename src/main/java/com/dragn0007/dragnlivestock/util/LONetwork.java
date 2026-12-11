@@ -24,8 +24,6 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 import java.util.function.Supplier;
 
-import static com.ibm.icu.text.PluralRules.Operand.e;
-
 @Mod.EventBusSubscriber(modid = LivestockOverhaul.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class LONetwork {
 

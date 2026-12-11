@@ -97,7 +97,6 @@ public class ORabbitRender extends GeoEntityRenderer<ORabbit> {
 
         super.preRender(poseStack, this.animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
     }
-
 }
 
 

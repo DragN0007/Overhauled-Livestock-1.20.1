@@ -47,7 +47,7 @@ public class UnicornModel extends DefaultedEntityGeoModel<Unicorn> {
     @Override
     public ResourceLocation getModelResource(Unicorn object) {
         if (object.isBaby()) return BABY;
-        return MODEL;
+        else return MODEL;
     }
 
     public static final Map<String, ResourceLocation> TEXTURE_CACHE = new HashMap<>();
