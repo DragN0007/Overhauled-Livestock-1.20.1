@@ -56,6 +56,16 @@ public class UnicornBodyLayer extends GeoRenderLayer<Unicorn> {
             );
         }
 
+        if (!animatable.getOverlayLocation().equals(UnicornBodyLayer.HornType.overlayFromOrdinal(animatable.getHornVariant()).toString())) {
+            RenderType renderUnicornHorn = RenderType.entityCutout(animatable.getHornTextureResource());
+            getRenderer().reRender(
+                    getDefaultBakedModel(animatable), poseStack, bufferSource,
+                    animatable, renderUnicornHorn, bufferSource.getBuffer(renderUnicornHorn),
+                    partialTick, packedLight, OverlayTexture.NO_OVERLAY,
+                    1.0F, 1.0F, 1.0F, 1.0F
+            );
+        }
+
         EquineEyeColorOverlay eyes = EquineEyeColorOverlay.eyesFromOrdinal(animatable.getEyeVariant());
         RenderType renderEyeType = RenderType.entityCutout(eyes.resourceLocation);
         getRenderer().reRender(getDefaultBakedModel(animatable),

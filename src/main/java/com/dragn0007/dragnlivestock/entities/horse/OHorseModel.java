@@ -92,7 +92,9 @@ public class OHorseModel extends DefaultedEntityGeoModel<OHorse> {
 
     @Override
     public ResourceLocation getTextureResource(OHorse object) {
-        return LOUtils.TEXTURE_CACHE.computeIfAbsent(object.getTextureResource(), ResourceLocation::tryParse);
+        if (!(object.getDecompVariant() > 3))
+            return LOUtils.TEXTURE_CACHE.computeIfAbsent(object.getTextureResource(), ResourceLocation::tryParse);
+        else return new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/horse/overlay/none.png");
     }
 
     @Override

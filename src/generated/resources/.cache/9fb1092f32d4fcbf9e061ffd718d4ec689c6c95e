@@ -1,4 +1,5 @@
-// 1.20.1	2026-11-03T23:05:25.0864981	Recipes
+// 1.20.1	2026-12-14T20:48:51.7437936	Recipes
+3d390a84a30b43ddfdb21a99f63cd3418e66802f data/dragnlivestock/advancements/recipes/misc/animal_crate.json
 9c5d3130899a63b310c33f027407dbd1149a920f data/dragnlivestock/advancements/recipes/misc/beef_strips.json
 4a09907e0fd4dd081a07505996f2a32e5a4fef34 data/dragnlivestock/advancements/recipes/misc/black_brand_tag.json
 2233de36be6fbd7c999e2bf865ae39fe94d93993 data/dragnlivestock/advancements/recipes/misc/black_grub_sweater.json
@@ -267,6 +268,7 @@ b208581a246bd5a78a57cde682ac3dacff611219 data/dragnlivestock/recipes/american_me
 d180552117496d92f13fd6454962b6ca22c0446a data/dragnlivestock/recipes/american_modern_blanket.json
 9f7309e477dccb298be8239382c411dae1fa96e4 data/dragnlivestock/recipes/american_racing_blanket.json
 b46447b93d9e77937eb5f412de7e9af074ae4aa7 data/dragnlivestock/recipes/american_western_blanket.json
+0da03e1b8fe285818ca1d92b6b31e4cc1eb708ff data/dragnlivestock/recipes/animal_crate.json
 1c1b0b7b8ea46050b9e821d7910c3da7e81b0ba5 data/dragnlivestock/recipes/autumn_medieval_blanket.json
 3d33f3332074b373275f206511abdb50028a5df3 data/dragnlivestock/recipes/autumn_modern_blanket.json
 5bf30ee3d56027da35124b93ca56d1f8008b9c7a data/dragnlivestock/recipes/autumn_racing_blanket.json
