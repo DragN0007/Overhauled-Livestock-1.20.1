@@ -55,21 +55,21 @@ You can delete these if desired.
 Don't see the animal you want to add a texture to? Suggest it in this repo's Issues!
 
 ```
-O-Horse
+O-Horse (/horse)
 /summon dragnlivestock:o_horse ~ ~ ~ {...}
 
-O-Mule
+O-Mule (/mule)
 /summon dragnlivestock:o_mule ~ ~ ~ {...}
 
-O-Donkey
+O-Donkey (/donkey)
 /summon dragnlivestock:o_donkey ~ ~ ~ {...}
 
-O-Rabbit
+O-Rabbit (/rabbit)
 /summon dragnlivestock:o_rabbit ~ ~ ~ {...}
 
-Caribou
+Caribou (/caribou)
 /summon dragnlivestock:caribou ~ ~ ~ {...}
 
-Unicorn
+Unicorn (/unicorn)
 /summon dragnlivestock:unicorn ~ ~ ~ {...}
 ```
