@@ -144,9 +144,9 @@ public class ForgeEvent {
         if (item instanceof MountRegistryItem && event.getTarget() instanceof AbstractOMount entity) {
             Player player = event.getEntity();
             CompoundTag tag = stack.getOrCreateTag();
-            if (entity.getOwnerUUID() != player.getUUID()) {
+            if (!player.getUUID().equals(entity.getOwnerUUID())) {
                 String ownerUUID = stack.getTag().getString("ownerUUID");
-                if (!ownerUUID.isEmpty() && entity.getUUID().toString() == tag.getString("mount_uuid")) {
+                if (!ownerUUID.isEmpty() && entity.getUUID().toString().equals(tag.getString("mount_uuid"))) {
                     String name = stack.getTag().getString("mount_name");
                     tag.putString("mount_name", entity.getName().getString());
                     tag.putString("mount_uuid", entity.getUUID().toString());
