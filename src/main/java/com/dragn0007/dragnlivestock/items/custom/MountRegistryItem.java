@@ -33,7 +33,6 @@ public class MountRegistryItem extends Item {
       tag.putString("ownerUUID", ownerUUID);
       String owner_name = tag.getString("owner_name");
       tag.putString("owner_name", owner_name);
-      tag.putBoolean("has_mount", true);
 
       if (pInteractionTarget instanceof AbstractOMount entity && entity.getOwner() == pPlayer && !hasMount) {
          tag.putString("mount_uuid", entity.getUUID().toString());
