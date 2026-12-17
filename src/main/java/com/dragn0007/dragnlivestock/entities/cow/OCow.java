@@ -718,7 +718,10 @@ public class OCow extends AbstractOMount implements GeoEntity, Taggable {
 	public static final EntityDataAccessor<Integer> GENDER = SynchedEntityData.defineId(OCow.class, EntityDataSerializers.INT);
 	public int getGender() {return this.entityData.get(GENDER);}
 	public void setGender(int gender) {this.entityData.set(GENDER, gender);}
-	public boolean canParent() {return !this.isBaby() && this.isInLove();}
+	public boolean canParent() {return !this.isBaby() && this.isInLove() && this.getBreed() != 10;} // breed 10 is oxen, no smoochy smooch for them
+
+	@Override
+	public boolean canFallInLove() {return this.getBreed() != 10 && super.canFallInLove();} // i said no smoochy smooch!! (keeps oxen from consuming food & showing hearts for the purpose of breeding despite the fact it goes nowhere)
 
 	public boolean canMate(Animal animal) {
 		if (animal == this) {
