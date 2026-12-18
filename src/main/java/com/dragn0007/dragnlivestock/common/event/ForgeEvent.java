@@ -144,9 +144,9 @@ public class ForgeEvent {
         if (item instanceof MountRegistryItem && event.getTarget() instanceof AbstractOMount entity) {
             Player player = event.getEntity();
             CompoundTag tag = stack.getOrCreateTag();
-            if (entity.getOwnerUUID() != player.getUUID()) {
+            if (!player.getUUID().equals(entity.getOwnerUUID())) {
                 String ownerUUID = stack.getTag().getString("ownerUUID");
-                if (!ownerUUID.isEmpty() && entity.getUUID().toString() == tag.getString("mount_uuid")) {
+                if (!ownerUUID.isEmpty() && entity.getUUID().toString().equals(tag.getString("mount_uuid")) && ownerUUID.equals(String.valueOf(entity.getOwnerUUID()))) {
                     String name = stack.getTag().getString("mount_name");
                     tag.putString("mount_name", entity.getName().getString());
                     tag.putString("mount_uuid", entity.getUUID().toString());
@@ -154,9 +154,10 @@ public class ForgeEvent {
                     tag.putString("ownerUUID", player.getUUID().toString());
                     tag.putString("owner_name", player.getName().getString());
 
+                    LivingEntity previousOwner = entity.getOwner();
                     entity.setOwnerUUID(player.getUUID());
                     player.displayClientMessage(Component.translatable(name + " has been transferred to you!").withStyle(ChatFormatting.GOLD), true);
-                    if (entity.getOwner() instanceof Player ownerPlayer)
+                    if (previousOwner instanceof Player ownerPlayer)
                         ownerPlayer.displayClientMessage(Component.translatable(name + " has been transferred!").withStyle(ChatFormatting.GOLD), true);
                 }
             }

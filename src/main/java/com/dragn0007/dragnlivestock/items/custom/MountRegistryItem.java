@@ -33,14 +33,14 @@ public class MountRegistryItem extends Item {
       tag.putString("ownerUUID", ownerUUID);
       String owner_name = tag.getString("owner_name");
       tag.putString("owner_name", owner_name);
-      tag.putBoolean("has_mount", true);
 
       if (pInteractionTarget instanceof AbstractOMount entity && entity.getOwner() == pPlayer && !hasMount) {
+         tag.putString("mount_uuid", entity.getUUID().toString());
          tag.putString("mount_name", entity.getName().getString());
          tag.putString("ownerUUID", pPlayer.getUUID().toString());
          tag.putString("owner_name", pPlayer.getName().getString());
          tag.putBoolean("has_mount", true);
-         pPlayer.displayClientMessage(Component.translatable(name + " has been registered in your name!").withStyle(ChatFormatting.GOLD), true);
+         pPlayer.displayClientMessage(Component.translatable(entity.getName().getString() + " has been registered in your name!").withStyle(ChatFormatting.GOLD), true);
       }
 
       return super.interactLivingEntity(pStack, pPlayer, pInteractionTarget, pUsedHand);
