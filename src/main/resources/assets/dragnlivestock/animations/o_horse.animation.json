@@ -1689,6 +1689,9 @@
 				"tail": {
 					"rotation": {
 						"vector": [0, 0, "math.cos(query.anim_time * 140) * 7"]
+					},
+					"position": {
+						"vector": [0, -1, 0]
 					}
 				},
 				"tail_2": {
