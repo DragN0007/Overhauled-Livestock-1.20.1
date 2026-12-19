@@ -175,7 +175,7 @@ public class OMuleScreen extends AbstractContainerScreen<OMuleMenu> {
         String addPinkNoseText = noPNGText.replace("pink", "pink-nosed");
         String labelText = "Marking(s): " + addPinkNoseText.toUpperCase();
 
-            graphics.drawString(this.font, labelText, markingLabelX, markingLabelY, 0xFFFFFF, false);
+        graphics.drawString(this.font, labelText, markingLabelX, markingLabelY, 0xFFFFFF, false);
     }
 
     private void renderGenderLabel(GuiGraphics graphics) {

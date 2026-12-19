@@ -160,52 +160,51 @@ public class UnicornScreen extends AbstractContainerScreen<UnicornMenu> {
     }
 
     private void renderBaseCoatLabel(GuiGraphics graphics) {
-        String text = this.unicorn.getTextureResource().toString(); //texture name
+        String text = this.unicorn.getTextureResource(); //texture name
+
+        if (text == null) {
+            graphics.drawString(this.font, "Base Coat: No Coat Found.", markingLabelX, markingLabelY, 0xFFFFFF, false);
+            return;
+        }
+
         String noFillerText = text.replaceAll(".+/", ""); //remove 'horse_' and anything before it
         String noUnderscoresText = noFillerText.replaceAll("_", " "); //replace any underscores with spaces
         String noPNGText = noUnderscoresText.replace(".png", ""); //remove '.png'
         String labelText = "Base Coat: " + noPNGText.toUpperCase(); //print just the coat name
 
-        String noTextureText = "Base Coat: " + "No Coat Found.";
 
-        if (this.unicorn.getTextureResource() == null) {
-            graphics.drawString(this.font, noTextureText, baseColorLabelX, baseColorLabelY, 0xFFFFFF, false);
-        } else {
             graphics.drawString(this.font, labelText, baseColorLabelX, baseColorLabelY, 0xFFFFFF, false);
-        }
     }
 
     private void renderMarkingLabel(GuiGraphics graphics) {
-        String text = this.unicorn.getOverlayLocation().toString();
+        String text = this.unicorn.getOverlayLocation();
+
+        if (text == null) {
+            graphics.drawString(this.font, "Marking(s): No Marking Found.", markingLabelX, markingLabelY, 0xFFFFFF, false);
+            return;
+        }
+
         String noFillerText = text.replaceAll(".+overlay/", "");
         String noUnderscoresText = noFillerText.replaceAll("_", " ");
         String noPNGText = noUnderscoresText.replace(".png", "");
         String addPinkNoseText = noPNGText.replace("pink", "pink-nosed");
         String labelText = "Marking(s): " + addPinkNoseText.toUpperCase();
 
-        String noTextureText = "Marking(s): " + "No Marking Found.";
-
-        if (this.unicorn.getOverlayLocation() == null) {
-            graphics.drawString(this.font, noTextureText, markingLabelX, markingLabelY, 0xFFFFFF, false);
-        } else {
-            graphics.drawString(this.font, labelText, markingLabelX, markingLabelY, 0xFFFFFF, false);
-        }
+        graphics.drawString(this.font, labelText, markingLabelX, markingLabelY, 0xFFFFFF, false);
     }
 
     private void renderHornLabel(GuiGraphics graphics) {
         String text = this.unicorn.getHornTextureResource().toString();
+
+        if (text == null) {
+            graphics.drawString(this.font, "Horn: No Horn Found.", hornLabelX, hornLabelY, 0xFFFFFF, false);
+        }
         String noFillerText = text.replaceAll(".+horn/", "");
         String noUnderscoresText = noFillerText.replaceAll("_", " ");
         String noPNGText = noUnderscoresText.replace(".png", "");
         String labelText = "Horn: " + noPNGText.toUpperCase();
 
-        String noTextureText = "Horn: " + "No Marking Found.";
-
-        if (this.unicorn.getHornTextureResource() == null) {
-            graphics.drawString(this.font, noTextureText, hornLabelX, hornLabelY, 0xFFFFFF, false);
-        } else {
-            graphics.drawString(this.font, labelText, hornLabelX, hornLabelY, 0xFFFFFF, false);
-        }
+        graphics.drawString(this.font, labelText, hornLabelX, hornLabelY, 0xFFFFFF, false);
     }
 
     private void renderGenderLabel(GuiGraphics graphics) {

@@ -128,37 +128,36 @@ public class ODonkeyScreen extends AbstractContainerScreen<ODonkeyMenu> {
     }
 
     private void renderBaseCoatLabel(GuiGraphics graphics) {
-        String text = this.oDonkey.getTextureResource().toString(); //texture name
+        String text = this.oDonkey.getTextureResource(); //texture name
+
+        if (text == null) {
+            graphics.drawString(this.font, "Base Coat: No Coat Found.", baseColorLabelX, baseColorLabelY, 0xFFFFFF, false);
+            return;
+        }
         String noFillerText = text.replaceAll(".+donkey/", ""); //remove 'donkey_' and anything before it
         String noUnderscoresText = noFillerText.replaceAll("_", " "); //replace any underscores with spaces
         String noPNGText = noUnderscoresText.replace(".png", ""); //remove '.png'
         String replaceDefault = noPNGText.replace("default", "grey");
         String labelText = "Base Coat: " + replaceDefault.toUpperCase(); //print just the coat name
 
-        String noTextureText = "Base Coat: " + "No Coat Found.";
-
-        if (this.oDonkey.getTextureResource() == null) {
-            graphics.drawString(this.font, noTextureText, baseColorLabelX, baseColorLabelY, 0xFFFFFF, false);
-        } else {
-            graphics.drawString(this.font, labelText, baseColorLabelX, baseColorLabelY, 0xFFFFFF, false);
-        }
+        graphics.drawString(this.font, labelText, baseColorLabelX, baseColorLabelY, 0xFFFFFF, false);
     }
 
     private void renderMarkingLabel(GuiGraphics graphics) {
-        String text = this.oDonkey.getOverlayLocation().toString();
+        String text = this.oDonkey.getOverlayLocation();
+
+        if (text == null) {
+            graphics.drawString(this.font, "Marking(s): No Marking Found.", markingLabelX, markingLabelY, 0xFFFFFF, false);
+            return;
+        }
+
         String noFillerText = text.replaceAll(".+overlay/", "");
         String noUnderscoresText = noFillerText.replaceAll("_", " ");
         String noPNGText = noUnderscoresText.replace(".png", "");
         String addPinkNoseText = noPNGText.replace("pink", "pink-nosed");
         String labelText = "Marking(s): " + addPinkNoseText.toUpperCase();
 
-        String noTextureText = "Marking(s): " + "No Marking Found.";
-
-        if (this.oDonkey.getTextureResource() == null) {
-            graphics.drawString(this.font, noTextureText, markingLabelX, markingLabelY, 0xFFFFFF, false);
-        } else {
-            graphics.drawString(this.font, labelText, markingLabelX, markingLabelY, 0xFFFFFF, false);
-        }
+        graphics.drawString(this.font, labelText, markingLabelX, markingLabelY, 0xFFFFFF, false);
     }
 
     private void renderGenderLabel(GuiGraphics graphics) {
