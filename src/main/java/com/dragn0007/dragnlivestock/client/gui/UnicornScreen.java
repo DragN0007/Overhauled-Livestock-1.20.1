@@ -161,7 +161,7 @@ public class UnicornScreen extends AbstractContainerScreen<UnicornMenu> {
 
     private void renderBaseCoatLabel(GuiGraphics graphics) {
         String text = this.unicorn.getTextureResource().toString(); //texture name
-        String noFillerText = text.replaceAll(".+unicorn/", ""); //remove 'horse_' and anything before it
+        String noFillerText = text.replaceAll(".+/", ""); //remove 'horse_' and anything before it
         String noUnderscoresText = noFillerText.replaceAll("_", " "); //replace any underscores with spaces
         String noPNGText = noUnderscoresText.replace(".png", ""); //remove '.png'
         String labelText = "Base Coat: " + noPNGText.toUpperCase(); //print just the coat name
