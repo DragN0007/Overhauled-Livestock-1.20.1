@@ -148,7 +148,7 @@ public class OMuleScreen extends AbstractContainerScreen<OMuleMenu> {
         String text = this.oMule.getTextureResource(); //texture name
 
         if (text == null) {
-            graphics.drawString(this.font, "Base coat: No Coat Found.", baseColorLabelX, baseColorLabelY, 0xFFFFFF, false);
+            graphics.drawString(this.font, "Base Coat: No Coat Found.", baseColorLabelX, baseColorLabelY, 0xFFFFFF, false);
             return;
         }
 

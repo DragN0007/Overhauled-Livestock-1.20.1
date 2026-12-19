@@ -163,7 +163,7 @@ public class UnicornScreen extends AbstractContainerScreen<UnicornMenu> {
         String text = this.unicorn.getTextureResource(); //texture name
 
         if (text == null) {
-            graphics.drawString(this.font, "Base Coat: No Coat Found.", markingLabelX, markingLabelY, 0xFFFFFF, false);
+            graphics.drawString(this.font, "Base Coat: No Coat Found.", baseColorLabelX, baseColorLabelY, 0xFFFFFF, false);
             return;
         }
 
@@ -194,11 +194,13 @@ public class UnicornScreen extends AbstractContainerScreen<UnicornMenu> {
     }
 
     private void renderHornLabel(GuiGraphics graphics) {
-        String text = this.unicorn.getHornTextureResource().toString();
+        ResourceLocation horn = this.unicorn.getHornTextureResource();
 
-        if (text == null) {
+        if (horn == null) {
             graphics.drawString(this.font, "Horn: No Horn Found.", hornLabelX, hornLabelY, 0xFFFFFF, false);
+            return;
         }
+        String text = horn.toString();
         String noFillerText = text.replaceAll(".+horn/", "");
         String noUnderscoresText = noFillerText.replaceAll("_", " ");
         String noPNGText = noUnderscoresText.replace(".png", "");
