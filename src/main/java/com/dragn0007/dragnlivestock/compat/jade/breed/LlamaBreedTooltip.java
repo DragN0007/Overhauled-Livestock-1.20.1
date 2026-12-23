@@ -15,7 +15,7 @@ public class LlamaBreedTooltip implements IEntityComponentProvider {
 
     @Override
     public void appendTooltip(ITooltip tooltip, EntityAccessor entityAccessor, IPluginConfig iPluginConfig) {
-        if (entityAccessor.getEntity() instanceof OLlama animal && entityAccessor.getPlayer().isShiftKeyDown()) {
+        if (entityAccessor.getEntity() instanceof OLlama animal && entityAccessor.showDetails()) {
             String breeds = LOUtils.getLlamaBreeds(animal.getWooly());
             tooltip.add(Component.translatable(breeds));
         }

@@ -14,7 +14,7 @@ public class BeeSpeciesTooltip implements IEntityComponentProvider {
 
     @Override
     public void appendTooltip(ITooltip tooltip, EntityAccessor entityAccessor, IPluginConfig iPluginConfig) {
-        if (entityAccessor.getEntity() instanceof OBee animal && entityAccessor.getPlayer().isShiftKeyDown()) {
+        if (entityAccessor.getEntity() instanceof OBee animal && entityAccessor.showDetails()) {
             String breeds = getBreeds(animal.getVariant());
             tooltip.add(Component.translatable(breeds));
         }

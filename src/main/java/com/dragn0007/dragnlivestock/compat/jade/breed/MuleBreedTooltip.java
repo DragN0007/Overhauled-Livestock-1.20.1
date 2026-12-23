@@ -15,7 +15,7 @@ public class MuleBreedTooltip implements IEntityComponentProvider {
 
     @Override
     public void appendTooltip(ITooltip tooltip, EntityAccessor entityAccessor, IPluginConfig iPluginConfig) {
-        if (entityAccessor.getEntity() instanceof OMule animal && entityAccessor.getPlayer().isShiftKeyDown()) {
+        if (entityAccessor.getEntity() instanceof OMule animal && entityAccessor.showDetails()) {
             String breeds = LOUtils.getMuleBreeds(animal.getBreed());
             tooltip.add(Component.translatable(breeds));
         }
