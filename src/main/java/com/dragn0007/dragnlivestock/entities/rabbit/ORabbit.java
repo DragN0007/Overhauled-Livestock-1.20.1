@@ -171,6 +171,9 @@ public class ORabbit extends TamableAnimal implements GeoEntity {
 	public InteractionResult mobInteract(Player player, InteractionHand hand) {
 		ItemStack itemstack = player.getItemInHand(hand);
 		Item item = itemstack.getItem();
+		if (itemstack.is(LOItems.ANIMAL_CRATE.get())) {
+			return InteractionResult.PASS;
+		}
 
 		if (itemstack.is(LOItems.GENDER_TEST_STRIP.get()) && this.isFemale()) {
 			player.playSound(SoundEvents.BEEHIVE_EXIT, 1.0F, 1.0F);
