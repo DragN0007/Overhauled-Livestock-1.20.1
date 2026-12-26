@@ -243,7 +243,7 @@ public class Moobloom extends OCow implements GeoEntity {
     public static final EntityDataAccessor<Boolean> BELLED = SynchedEntityData.defineId(Moobloom.class, EntityDataSerializers.BOOLEAN);
 
     public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(Moobloom.class, EntityDataSerializers.INT);
-    public ResourceLocation getTextureLocation() {return MoobloomModel.Variant.variantFromOrdinal(getVariant()).resourceLocation;}
+    public ResourceLocation getTextureLocation() {return MoobloomModel.Variant.variantFromOrdinal(getPlantType()).resourceLocation;}
     public int getVariant() {return this.entityData.get(VARIANT);}
     public void setVariant(int variant) {this.entityData.set(VARIANT, variant);}
 
@@ -278,7 +278,6 @@ public class Moobloom extends OCow implements GeoEntity {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("PlantType", getPlantType());
-        tag.putInt("PlantType", getVariant());
         tag.putInt("Overlay", getOverlayVariant());
         tag.putInt("HornType", getHornVariant());
         tag.putInt("Gender", this.getGender());
