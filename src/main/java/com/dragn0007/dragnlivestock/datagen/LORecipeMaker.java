@@ -153,7 +153,23 @@ public class LORecipeMaker extends RecipeProvider implements IConditionBuilder {
                 .requires(LOItems.FEMALE_GENDER_TEST_STRIP.get())
                 .unlockedBy("has_paper", has(Items.PAPER))
                 .save(out, lo("gender_test_strip_from_female"));
+
+
     }
+
+    // -- rabbit hutches (unused) --
+    // 4 hutches: AAA / BCB / BBB, with A = log, B = planks, C = stick
+//    private void rabbitHutch(Consumer<FinishedRecipe> out, ItemLike hutch, ItemLike log, ItemLike planks) {
+//        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, hutch, 4)
+//                .define('A', log)
+//                .define('B', planks)
+//                .define('C', Items.STICK)
+//                .pattern("AAA")
+//                .pattern("BCB")
+//                .pattern("BBB")
+//                .unlockedBy("has_log", has(log))
+//                .save(out);
+//    }
 
     // -- wagons / carts / harnesses --
 
