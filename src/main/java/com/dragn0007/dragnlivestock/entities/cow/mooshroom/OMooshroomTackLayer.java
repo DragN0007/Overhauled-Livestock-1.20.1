@@ -24,6 +24,7 @@ public class OMooshroomTackLayer extends GeoRenderLayer<OMooshroom> {
 
     @Override
     public void render(PoseStack poseStack, OMooshroom animatable, BakedGeoModel bakedModel, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
+        if (LivestockOverhaulClientConfig.DISABLE_TACK.get()) return;
         Player player = Minecraft.getInstance().player;
         double distanceSq = animatable.distanceToSqr(player);
         boolean atCullDistance = distanceSq > LivestockOverhaulClientConfig.CULL_LAYERS_DISTANCE.get();
