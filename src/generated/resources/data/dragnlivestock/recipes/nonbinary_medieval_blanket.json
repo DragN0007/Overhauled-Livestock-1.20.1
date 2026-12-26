@@ -19,11 +19,14 @@
           },
           "C": {
             "item": "minecraft:purple_carpet"
+          },
+          "D": {
+            "tag": "dragnlivestock:gold_metal_nuggets"
           }
         },
         "pattern": [
           "ABB",
-          "CCC"
+          "CDC"
         ],
         "result": {
           "item": "dragnlivestock:nonbinary_medieval_blanket"
