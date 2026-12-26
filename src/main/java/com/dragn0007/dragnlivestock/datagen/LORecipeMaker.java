@@ -158,7 +158,21 @@ public class LORecipeMaker extends RecipeProvider implements IConditionBuilder {
     }
 
     // -- rabbit hutches (unused) --
+
+//        rabbitHutch(out, LOBlocks.ACACIA_RABBIT_HUTCH.get(), Blocks.ACACIA_LOG, Blocks.ACACIA_PLANKS);
+//        rabbitHutch(out, LOBlocks.BAMBOO_RABBIT_HUTCH.get(), Blocks.BAMBOO_BLOCK, Blocks.BAMBOO_PLANKS);
+//        rabbitHutch(out, LOBlocks.BIRCH_RABBIT_HUTCH.get(), Blocks.BIRCH_LOG, Blocks.BIRCH_PLANKS);
+//        rabbitHutch(out, LOBlocks.CHERRY_RABBIT_HUTCH.get(), Blocks.CHERRY_LOG, Blocks.CHERRY_PLANKS);
+//        rabbitHutch(out, LOBlocks.CRIMSON_RABBIT_HUTCH.get(), Blocks.CRIMSON_STEM, Blocks.CRIMSON_PLANKS);
+//        rabbitHutch(out, LOBlocks.DARK_OAK_RABBIT_HUTCH.get(), Blocks.DARK_OAK_LOG, Blocks.DARK_OAK_PLANKS);
+//        rabbitHutch(out, LOBlocks.JUNGLE_RABBIT_HUTCH.get(), Blocks.JUNGLE_LOG, Blocks.JUNGLE_PLANKS);
+//        rabbitHutch(out, LOBlocks.MANGROVE_RABBIT_HUTCH.get(), Blocks.MANGROVE_LOG, Blocks.MANGROVE_PLANKS);
+//        rabbitHutch(out, LOBlocks.OAK_RABBIT_HUTCH.get(), Blocks.OAK_LOG, Blocks.OAK_PLANKS);
+//        rabbitHutch(out, LOBlocks.SPRUCE_RABBIT_HUTCH.get(), Blocks.SPRUCE_LOG, Blocks.SPRUCE_PLANKS);
+//        rabbitHutch(out, LOBlocks.WARPED_RABBIT_HUTCH.get(), Blocks.WARPED_STEM, Blocks.WARPED_PLANKS);
+
     // 4 hutches: AAA / BCB / BBB, with A = log, B = planks, C = stick
+
 //    private void rabbitHutch(Consumer<FinishedRecipe> out, ItemLike hutch, ItemLike log, ItemLike planks) {
 //        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, hutch, 4)
 //                .define('A', log)
