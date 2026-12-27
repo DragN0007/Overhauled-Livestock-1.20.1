@@ -31,9 +31,7 @@ import java.util.function.Consumer;
 public class LORecipeMaker extends RecipeProvider implements IConditionBuilder {
     private static final String ME = "medievalembroidery";
 
-    public LORecipeMaker(PackOutput output) {
-        super(output);
-    }
+    public LORecipeMaker(PackOutput output) {super(output);}
 
     @Override
     public void buildRecipes(Consumer<FinishedRecipe> out) {
