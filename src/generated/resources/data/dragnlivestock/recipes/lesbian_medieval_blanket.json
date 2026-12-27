@@ -19,11 +19,14 @@
           },
           "C": {
             "item": "minecraft:pink_carpet"
+          },
+          "D": {
+            "tag": "dragnlivestock:gold_metal_nuggets"
           }
         },
         "pattern": [
           "ABB",
-          "CCC"
+          "CDC"
         ],
         "result": {
           "item": "dragnlivestock:lesbian_medieval_blanket"

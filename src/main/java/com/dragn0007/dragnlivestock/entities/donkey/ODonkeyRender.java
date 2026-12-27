@@ -1,5 +1,6 @@
 package com.dragn0007.dragnlivestock.entities.donkey;
 
+import com.dragn0007.dragnlivestock.entities.util.EquineTackLayer;
 import com.dragn0007.dragnlivestock.util.LOUtils;
 import com.dragn0007.dragnlivestock.util.LivestockOverhaulClientConfig;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -19,7 +20,7 @@ public class ODonkeyRender extends GeoEntityRenderer<ODonkey> {
     public ODonkeyRender(EntityRendererProvider.Context renderManager) {
         super(renderManager, new ODonkeyModel());
         this.addRenderLayer(new ODonkeyBodyLayer(this));
-        this.addRenderLayer(new ODonkeyTackLayer(this));
+        this.addRenderLayer(new EquineTackLayer<>(this).withHairFlowers());
     }
 
     @Override

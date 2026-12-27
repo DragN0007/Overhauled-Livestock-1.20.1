@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "minecraft:gender_test_strip_from_male"
+        "recipe": "dragnlivestock:gender_test_strip_from_male"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -28,7 +28,7 @@
   ],
   "rewards": {
     "recipes": [
-      "minecraft:gender_test_strip_from_male"
+      "dragnlivestock:gender_test_strip_from_male"
     ]
   },
   "sends_telemetry_event": false

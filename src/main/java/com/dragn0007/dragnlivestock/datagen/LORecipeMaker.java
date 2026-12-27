@@ -13,29 +13,45 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.ItemLike;
 import net.minecraftforge.common.Tags;
 import net.minecraftforge.common.crafting.ConditionalRecipe;
+import net.minecraftforge.common.crafting.conditions.ICondition;
 import net.minecraftforge.common.crafting.conditions.IConditionBuilder;
 import net.minecraftforge.common.crafting.conditions.ModLoadedCondition;
 
 import java.util.function.Consumer;
 
 public class LORecipeMaker extends RecipeProvider implements IConditionBuilder {
-    public LORecipeMaker(PackOutput pOutput) {
-        super(pOutput);
+    private static final String ME = "medievalembroidery";
+
+    public LORecipeMaker(PackOutput output) {
+        super(output);
     }
 
-    public void buildRecipes(Consumer<FinishedRecipe> pFinishedRecipeConsumer) {
-        buildCommonRecipes(pFinishedRecipeConsumer);
-        buildDyeRecipes(pFinishedRecipeConsumer);
+    @Override
+    public void buildRecipes(Consumer<FinishedRecipe> out) {
+        tools(out);
+        wagons(out);
+        saddles(out);
+        holiday(out);
+        themedBlankets(out);
+        horseArmor(out);
+        food(out);
+        cooking(out);
+        medievalEmbroidery(out);
+        colorRecipes(out);
     }
 
-    public void buildCommonRecipes(Consumer<FinishedRecipe> pFinishedRecipeConsumer) {
+    // -- tools & misc --
+
+    private void tools(Consumer<FinishedRecipe> out) {
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.ANIMAL_CRATE.get())
                 .define('A', Items.DIAMOND)
                 .define('B', Items.LEAD)
@@ -43,9 +59,8 @@ public class LORecipeMaker extends RecipeProvider implements IConditionBuilder {
                 .pattern("BCB")
                 .pattern("CAC")
                 .pattern("BCB")
-                .unlockedBy("has_planks", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(ItemTags.PLANKS).build()))
-                .save(pFinishedRecipeConsumer);
+                .unlockedBy("has_planks", has(ItemTags.PLANKS))
+                .save(out);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.VARA.get())
                 .define('A', Items.STICK)
@@ -53,16 +68,21 @@ public class LORecipeMaker extends RecipeProvider implements IConditionBuilder {
                 .pattern("  B")
                 .pattern(" A ")
                 .pattern("A  ")
-                .unlockedBy("has_stick", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.STICK).build()))
-                .save(pFinishedRecipeConsumer);
+                .unlockedBy("has_stick", has(Items.STICK))
+                .save(out);
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.MOUNT_REGISTRY.get())
                 .requires(Items.BOOK)
                 .requires(LOItems.MOUNT_KEY.get())
-                .unlockedBy("has_book", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.BOOK).build()))
-                .save(pFinishedRecipeConsumer);
+                .unlockedBy("has_book", has(Items.BOOK))
+                .save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.MOUNT_KEY.get())
+                .define('A', LOTags.Items.GOLD_METAL_NUGGETS)
+                .pattern(" A")
+                .pattern("A ")
+                .unlockedBy("has_gold", has(LOTags.Items.GOLD_METAL_NUGGETS))
+                .save(out);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.LIGHT_HORSE_ARMOR_SMITHING_TEMPLATE.get(), 3)
                 .define('A', Items.LEATHER)
@@ -71,140 +91,8 @@ public class LORecipeMaker extends RecipeProvider implements IConditionBuilder {
                 .pattern("BAB")
                 .pattern("ACA")
                 .pattern("CBC")
-                .unlockedBy("has_paper", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.PAPER).build()))
-                .save(pFinishedRecipeConsumer);
-
-
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.BLACK_WAGON_HARNESS.get())
-                .requires(LOItems.WAGON_HARNESS.get())
-                .requires(Items.BLACK_DYE)
-                .unlockedBy("has_harness", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(LOItems.WAGON_HARNESS.get()).build()))
-                .save(pFinishedRecipeConsumer);
-
-
-        ConditionalRecipe.builder()
-                .addCondition(new HolidayConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "holiday_config_condition")))
-                .addRecipe(
-                        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.HOLIDAY_WAGON_HARNESS.get())
-                                .requires(LOItems.WAGON_HARNESS.get())
-                                .requires(Items.RED_DYE)
-                                .requires(LOTags.Items.GOLD_METALS)
-                                .unlockedBy("has_harness", inventoryTrigger(ItemPredicate.Builder.item()
-                                        .of(LOItems.WAGON_HARNESS.get()).build()))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.HOLIDAY_WAGON_HARNESS.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new HolidayConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "holiday_config_condition")))
-                .addRecipe(
-                        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.HOLIDAY_SADDLE.get())
-                                .requires(Items.SADDLE)
-                                .requires(Items.RED_DYE)
-                                .requires(LOTags.Items.GOLD_METALS)
-                                .unlockedBy("has_saddle", inventoryTrigger(ItemPredicate.Builder.item()
-                                        .of(Items.SADDLE).build()))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.HOLIDAY_SADDLE.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new HolidayConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "holiday_config_condition")))
-                .addRecipe(
-                        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.HOLIDAY_LIGHT_SADDLE.get())
-                                .requires(LOItems.LIGHT_SADDLE.get())
-                                .requires(Items.RED_DYE)
-                                .requires(LOTags.Items.GOLD_METALS)
-                                .unlockedBy("has_saddle", inventoryTrigger(ItemPredicate.Builder.item()
-                                        .of(Items.SADDLE).build()))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.HOLIDAY_LIGHT_SADDLE.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new HolidayConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "holiday_config_condition")))
-                .addRecipe(
-                        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.HOLIDAY_HEAVY_SADDLE.get())
-                                .requires(LOItems.HEAVY_SADDLE.get())
-                                .requires(Items.RED_DYE)
-                                .requires(LOTags.Items.GOLD_METALS)
-                                .unlockedBy("has_saddle", inventoryTrigger(ItemPredicate.Builder.item()
-                                        .of(Items.SADDLE).build()))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.HOLIDAY_HEAVY_SADDLE.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new HolidayConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "holiday_config_condition")))
-                .addRecipe(
-                        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.RED_NOSE.get())
-                                .requires(Items.RED_DYE)
-                                .requires(Items.RED_DYE)
-                                .requires(Items.RED_DYE)
-                                .requires(Items.RED_DYE)
-                                .unlockedBy("has_red_dye", inventoryTrigger(ItemPredicate.Builder.item()
-                                        .of(Items.RED_DYE).build()))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.RED_NOSE.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new HolidayConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "holiday_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.RAINBOW_STRING_LIGHTS.get())
-                                .define('A', LOTags.Items.STRING)
-                                .define('B', Items.RED_DYE)
-                                .define('C', Items.YELLOW_DYE)
-                                .define('D', Items.BLUE_DYE)
-                                .pattern("B D")
-                                .pattern(" A ")
-                                .pattern("D C")
-                                .unlockedBy("has_string", inventoryTrigger(ItemPredicate.Builder.item()
-                                        .of(LOTags.Items.STRING).build()))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.RAINBOW_STRING_LIGHTS.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new HolidayConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "holiday_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.YELLOW_STRING_LIGHTS.get())
-                                .define('A', LOTags.Items.STRING)
-                                .define('B', Items.YELLOW_DYE)
-                                .pattern("B B")
-                                .pattern(" A ")
-                                .pattern("B B")
-                                .unlockedBy("has_string", inventoryTrigger(ItemPredicate.Builder.item()
-                                        .of(LOTags.Items.STRING).build()))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.YELLOW_STRING_LIGHTS.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new HolidayConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "holiday_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.RED_STRING_LIGHTS.get())
-                                .define('A', LOTags.Items.STRING)
-                                .define('B', Items.RED_DYE)
-                                .pattern("B B")
-                                .pattern(" A ")
-                                .pattern("B B")
-                                .unlockedBy("has_string", inventoryTrigger(ItemPredicate.Builder.item()
-                                        .of(LOTags.Items.STRING).build()))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.RED_STRING_LIGHTS.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new HolidayConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "holiday_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.BLUE_STRING_LIGHTS.get())
-                                .define('A', LOTags.Items.STRING)
-                                .define('B', Items.BLUE_DYE)
-                                .pattern("B B")
-                                .pattern(" A ")
-                                .pattern("B B")
-                                .unlockedBy("has_string", inventoryTrigger(ItemPredicate.Builder.item()
-                                        .of(LOTags.Items.STRING).build()))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.BLUE_STRING_LIGHTS.get().toString()));
-
-
-
+                .unlockedBy("has_paper", has(Items.PAPER))
+                .save(out);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.MAGNIFYING_GLASS.get())
                 .define('A', Items.GLASS)
@@ -212,20 +100,103 @@ public class LORecipeMaker extends RecipeProvider implements IConditionBuilder {
                 .pattern("  A")
                 .pattern(" B ")
                 .pattern("B  ")
-                .unlockedBy("has_glass", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.GLASS).build()))
-                .save(pFinishedRecipeConsumer);
+                .unlockedBy("has_glass", has(Items.GLASS))
+                .save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.SPINDLE.get())
+                .define('A', Items.STICK)
+                .define('B', Items.IRON_NUGGET)
+                .pattern("BAB")
+                .pattern(" A ")
+                .pattern(" A ")
+                .unlockedBy("has_stick", has(Items.STICK))
+                .save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.UTILITY_KNIFE.get())
+                .define('A', Tags.Items.STONE)
+                .define('B', Items.STICK)
+                .pattern(" A")
+                .pattern("B ")
+                .unlockedBy("has_stone", has(Tags.Items.STONE))
+                .save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.MANE_SCISSORS.get())
+                .define('A', LOTags.Items.CRAFTING_METALS)
+                .define('B', LOTags.Items.CRAFTING_METAL_NUGGETS)
+                .pattern("A A")
+                .pattern("A A")
+                .pattern("BAB")
+                .unlockedBy("has_iron", has(LOTags.Items.CRAFTING_METALS))
+                .save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.TAIL_SCISSORS.get())
+                .define('A', LOTags.Items.CRAFTING_METALS)
+                .define('B', LOTags.Items.CRAFTING_METAL_NUGGETS)
+                .pattern("A A")
+                .pattern("A A")
+                .pattern("ABA")
+                .unlockedBy("has_iron", has(LOTags.Items.CRAFTING_METALS))
+                .save(out);
+
+        // gender test strips: 2 paper makes 4; a used strip turns back into a blank one
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.GENDER_TEST_STRIP.get(), 4)
+                .requires(Items.PAPER, 2)
+                .unlockedBy("has_paper", has(Items.PAPER))
+                .save(out);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.GENDER_TEST_STRIP.get(), 1)
+                .requires(LOItems.MALE_GENDER_TEST_STRIP.get())
+                .unlockedBy("has_paper", has(Items.PAPER))
+                .save(out, lo("gender_test_strip_from_male"));
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.GENDER_TEST_STRIP.get(), 1)
+                .requires(LOItems.FEMALE_GENDER_TEST_STRIP.get())
+                .unlockedBy("has_paper", has(Items.PAPER))
+                .save(out, lo("gender_test_strip_from_female"));
 
 
+    }
+
+    // -- rabbit hutches (unused) --
+
+//        rabbitHutch(out, LOBlocks.ACACIA_RABBIT_HUTCH.get(), Blocks.ACACIA_LOG, Blocks.ACACIA_PLANKS);
+//        rabbitHutch(out, LOBlocks.BAMBOO_RABBIT_HUTCH.get(), Blocks.BAMBOO_BLOCK, Blocks.BAMBOO_PLANKS);
+//        rabbitHutch(out, LOBlocks.BIRCH_RABBIT_HUTCH.get(), Blocks.BIRCH_LOG, Blocks.BIRCH_PLANKS);
+//        rabbitHutch(out, LOBlocks.CHERRY_RABBIT_HUTCH.get(), Blocks.CHERRY_LOG, Blocks.CHERRY_PLANKS);
+//        rabbitHutch(out, LOBlocks.CRIMSON_RABBIT_HUTCH.get(), Blocks.CRIMSON_STEM, Blocks.CRIMSON_PLANKS);
+//        rabbitHutch(out, LOBlocks.DARK_OAK_RABBIT_HUTCH.get(), Blocks.DARK_OAK_LOG, Blocks.DARK_OAK_PLANKS);
+//        rabbitHutch(out, LOBlocks.JUNGLE_RABBIT_HUTCH.get(), Blocks.JUNGLE_LOG, Blocks.JUNGLE_PLANKS);
+//        rabbitHutch(out, LOBlocks.MANGROVE_RABBIT_HUTCH.get(), Blocks.MANGROVE_LOG, Blocks.MANGROVE_PLANKS);
+//        rabbitHutch(out, LOBlocks.OAK_RABBIT_HUTCH.get(), Blocks.OAK_LOG, Blocks.OAK_PLANKS);
+//        rabbitHutch(out, LOBlocks.SPRUCE_RABBIT_HUTCH.get(), Blocks.SPRUCE_LOG, Blocks.SPRUCE_PLANKS);
+//        rabbitHutch(out, LOBlocks.WARPED_RABBIT_HUTCH.get(), Blocks.WARPED_STEM, Blocks.WARPED_PLANKS);
+
+    // 4 hutches: AAA / BCB / BBB, with A = log, B = planks, C = stick
+
+//    private void rabbitHutch(Consumer<FinishedRecipe> out, ItemLike hutch, ItemLike log, ItemLike planks) {
+//        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, hutch, 4)
+//                .define('A', log)
+//                .define('B', planks)
+//                .define('C', Items.STICK)
+//                .pattern("AAA")
+//                .pattern("BCB")
+//                .pattern("BBB")
+//                .unlockedBy("has_log", has(log))
+//                .save(out);
+//    }
+
+    // -- wagons / carts / harnesses --
+
+    // wagon parts
+    private void wagons(Consumer<FinishedRecipe> out) {
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.WAGON_WHEEL_FRAME.get())
                 .define('A', ItemTags.PLANKS)
                 .define('B', Items.STICK)
                 .pattern("BBB")
                 .pattern("BAB")
                 .pattern("BBB")
-                .unlockedBy("has_wood", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(ItemTags.PLANKS).build()))
-                .save(pFinishedRecipeConsumer);
+                .unlockedBy("has_wood", has(ItemTags.PLANKS))
+                .save(out);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.WAGON_BODY.get())
                 .define('A', ItemTags.PLANKS)
@@ -234,9 +205,8 @@ public class LORecipeMaker extends RecipeProvider implements IConditionBuilder {
                 .pattern("AAA")
                 .pattern("AAA")
                 .pattern("BCB")
-                .unlockedBy("has_wood", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(ItemTags.PLANKS).build()))
-                .save(pFinishedRecipeConsumer);
+                .unlockedBy("has_wood", has(ItemTags.PLANKS))
+                .save(out);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.WAGON_COVER.get())
                 .define('A', Items.LEATHER)
@@ -244,162 +214,8 @@ public class LORecipeMaker extends RecipeProvider implements IConditionBuilder {
                 .pattern("BBB")
                 .pattern("BAB")
                 .pattern("A A")
-                .unlockedBy("has_wool", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(ItemTags.WOOL).build()))
-                .save(pFinishedRecipeConsumer);
-
-
-
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.COVERED_WAGON.get())
-                .define('#', ItemTags.PLANKS)
-                .define('A', LOItems.WAGON_BODY.get())
-                .define('B', LOItems.WAGON_AXEL.get())
-                .define('C', LOItems.WAGON_COVER.get())
-                .pattern(" C ")
-                .pattern("#A#")
-                .pattern("B B")
-                .unlockedBy("has_wood", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(ItemTags.PLANKS).build()))
-                .save(pFinishedRecipeConsumer);
-
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.LIVESTOCK_WAGON.get())
-                .define('#', Items.STICK)
-                .define('A', LOItems.WAGON_BODY.get())
-                .define('B', LOItems.WAGON_AXEL.get())
-                .pattern("###")
-                .pattern("#A#")
-                .pattern("B B")
-                .unlockedBy("has_wood", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(ItemTags.PLANKS).build()))
-                .save(pFinishedRecipeConsumer);
-
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.LUMBER_WAGON.get())
-                .define('#', ItemTags.LOGS)
-                .define('A', LOItems.WAGON_BODY.get())
-                .define('B', LOItems.WAGON_AXEL.get())
-                .pattern("#A#")
-                .pattern("B B")
-                .unlockedBy("has_wood", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(ItemTags.PLANKS).build()))
-                .save(pFinishedRecipeConsumer);
-
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.GOODS_CART.get())
-                .define('#', ItemTags.PLANKS)
-                .define('A', LOItems.WAGON_BODY.get())
-                .define('B', LOItems.WAGON_AXEL.get())
-                .define('C', LOItems.WAGON_COVER.get())
-                .pattern(" C ")
-                .pattern("#A#")
-                .pattern(" B ")
-                .unlockedBy("has_wood", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(ItemTags.PLANKS).build()))
-                .save(pFinishedRecipeConsumer);
-
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.MINING_CART.get())
-                .define('#', Tags.Items.STONE)
-                .define('A', LOItems.WAGON_BODY.get())
-                .define('B', LOItems.WAGON_AXEL.get())
-                .pattern("#A#")
-                .pattern(" B ")
-                .unlockedBy("has_wood", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(ItemTags.PLANKS).build()))
-                .save(pFinishedRecipeConsumer);
-
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.TRANSPORT_CART.get())
-                .define('#', Items.CHEST)
-                .define('A', LOItems.WAGON_BODY.get())
-                .define('B', LOItems.WAGON_AXEL.get())
-                .pattern(" A#")
-                .pattern(" B ")
-                .unlockedBy("has_wood", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(ItemTags.PLANKS).build()))
-                .save(pFinishedRecipeConsumer);
-
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.PLOW.get())
-                .define('#', ItemTags.HOES)
-                .define('A', LOItems.WAGON_BODY.get())
-                .define('B', LOItems.WAGON_AXEL.get())
-                .pattern(" # ")
-                .pattern("#A#")
-                .pattern(" B ")
-                .unlockedBy("has_wood", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(ItemTags.PLANKS).build()))
-                .save(pFinishedRecipeConsumer);
-
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.MOWER.get())
-                .define('#', ItemTags.SHOVELS)
-                .define('A', LOItems.WAGON_BODY.get())
-                .define('B', LOItems.WAGON_AXEL.get())
-                .pattern(" # ")
-                .pattern("#A#")
-                .pattern(" B ")
-                .unlockedBy("has_wood", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(ItemTags.PLANKS).build()))
-                .save(pFinishedRecipeConsumer);
-
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.SLEIGH.get())
-                .define('#', LOTags.Items.CRAFTING_METALS)
-                .define('A', LOItems.WAGON_BODY.get())
-                .define('C', Items.CHEST)
-                .pattern("#  ")
-                .pattern("#AC")
-                .pattern("###")
-                .unlockedBy("has_wood", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(ItemTags.PLANKS).build()))
-                .save(pFinishedRecipeConsumer);
-
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.COUPE.get())
-                .define('#', ItemTags.PLANKS)
-                .define('A', LOItems.WAGON_BODY.get())
-                .define('B', LOItems.WAGON_AXEL.get())
-                .define('C', LOItems.WAGON_COVER.get())
-                .pattern("#C#")
-                .pattern("#A#")
-                .pattern("B B")
-                .unlockedBy("has_wood", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(ItemTags.PLANKS).build()))
-                .save(pFinishedRecipeConsumer);
-
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.CABRIOLET.get())
-                .define('#', ItemTags.PLANKS)
-                .define('A', LOItems.WAGON_BODY.get())
-                .define('B', LOItems.WAGON_AXEL.get())
-                .define('C', LOItems.WAGON_COVER.get())
-                .pattern("C ")
-                .pattern("A#")
-                .pattern("B ")
-                .unlockedBy("has_wood", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(ItemTags.PLANKS).build()))
-                .save(pFinishedRecipeConsumer);
-
-
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.MOUNT_KEY.get())
-                .define('A', LOTags.Items.GOLD_METAL_NUGGETS)
-                .pattern(" A")
-                .pattern("A ")
-                .unlockedBy("has_gold", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(LOTags.Items.GOLD_METAL_NUGGETS).build()))
-                .save(pFinishedRecipeConsumer);
-
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.SPINDLE.get())
-                .define('A', Items.STICK)
-                .define('B', Items.IRON_NUGGET)
-                .pattern("BAB")
-                .pattern(" A ")
-                .pattern(" A ")
-                .unlockedBy("has_stick", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.STICK).build()))
-                .save(pFinishedRecipeConsumer);
-
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.RODEO_HARNESS.get())
-                .define('A', Items.LEATHER)
-                .define('B', LOTags.Items.CRAFTING_METAL_NUGGETS)
-                .pattern("A A")
-                .pattern("BAB")
-                .pattern("A A")
-                .unlockedBy("has_leather", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.LEATHER).build()))
-                .save(pFinishedRecipeConsumer);
+                .unlockedBy("has_wool", has(ItemTags.WOOL))
+                .save(out);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.WAGON_HARNESS.get())
                 .define('A', Items.LEATHER)
@@ -407,820 +223,128 @@ public class LORecipeMaker extends RecipeProvider implements IConditionBuilder {
                 .pattern("AAA")
                 .pattern("BAB")
                 .pattern("A A")
-                .unlockedBy("has_leather", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.LEATHER).build()))
-                .save(pFinishedRecipeConsumer);
+                .unlockedBy("has_leather", has(Items.LEATHER))
+                .save(out);
 
+        // harnesses
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.BLACK_WAGON_HARNESS.get())
+                .requires(LOItems.WAGON_HARNESS.get())
+                .requires(Items.BLACK_DYE)
+                .unlockedBy("has_harness", has(LOItems.WAGON_HARNESS.get()))
+                .save(out);
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.RODEO_HARNESS.get())
+                .define('A', Items.LEATHER)
+                .define('B', LOTags.Items.CRAFTING_METAL_NUGGETS)
+                .pattern("A A")
+                .pattern("BAB")
+                .pattern("A A")
+                .unlockedBy("has_leather", has(Items.LEATHER))
+                .save(out);
 
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.AMERICAN_MEDIEVAL_BLANKET.get())
-                                .define('A', Items.BLUE_CARPET)
-                                .define('B', Items.RED_CARPET)
-                                .define('C', Items.WHITE_CARPET)
-                                .define('D', LOTags.Items.GOLD_METAL_NUGGETS)
-                                .pattern("ABB")
-                                .pattern("CDC")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.AMERICAN_MEDIEVAL_BLANKET.get().toString()));
+        // wagons / carts
+        // A = wagon body, B = wagon axel, C = wagon cover
 
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.AMERICAN_MODERN_BLANKET.get())
-                                .define('A', Items.BLUE_CARPET)
-                                .define('B', Items.RED_CARPET)
-                                .define('C', Items.WHITE_CARPET)
-                                .pattern("ABB")
-                                .pattern("CC ")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.AMERICAN_MODERN_BLANKET.get().toString()));
+        vehicle(LOItems.COVERED_WAGON.get(), ItemTags.PLANKS, true, true)
+                .pattern(" C ")
+                .pattern("#A#")
+                .pattern("B B")
+                .save(out);
 
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.AMERICAN_RACING_BLANKET.get())
-                                .define('A', Items.BLUE_CARPET)
-                                .define('B', Items.RED_CARPET)
-                                .define('C', Items.WHITE_CARPET)
-                                .pattern("ABB")
-                                .pattern("C  ")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.AMERICAN_RACING_BLANKET.get().toString()));
+        vehicle(LOItems.LIVESTOCK_WAGON.get(), Items.STICK, true, false)
+                .pattern("###")
+                .pattern("#A#")
+                .pattern("B B")
+                .save(out);
 
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.AMERICAN_WESTERN_BLANKET.get())
-                                .define('A', Items.BLUE_CARPET)
-                                .define('B', Items.RED_CARPET)
-                                .define('C', Items.WHITE_CARPET)
-                                .pattern("ABB")
-                                .pattern("CCC")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.AMERICAN_WESTERN_BLANKET.get().toString()));
+        vehicle(LOItems.LUMBER_WAGON.get(), ItemTags.LOGS, true, false)
+                .pattern("#A#")
+                .pattern("B B")
+                .save(out);
 
+        vehicle(LOItems.GOODS_CART.get(), ItemTags.PLANKS, true, true)
+                .pattern(" C ")
+                .pattern("#A#")
+                .pattern(" B ")
+                .save(out);
 
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.AUTUMN_MEDIEVAL_BLANKET.get())
-                                .define('A', Items.PURPLE_CARPET)
-                                .define('B', Items.ORANGE_CARPET)
-                                .define('C', Items.BROWN_CARPET)
-                                .define('D', LOTags.Items.GOLD_METAL_NUGGETS)
-                                .pattern("ABB")
-                                .pattern("CDC")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.AUTUMN_MEDIEVAL_BLANKET.get().toString()));
+        vehicle(LOItems.MINING_CART.get(), Tags.Items.STONE, true, false)
+                .pattern("#A#")
+                .pattern(" B ")
+                .save(out);
 
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.AUTUMN_MODERN_BLANKET.get())
-                                .define('A', Items.PURPLE_CARPET)
-                                .define('B', Items.ORANGE_CARPET)
-                                .define('C', Items.BROWN_CARPET)
-                                .pattern("ABB")
-                                .pattern("CC ")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.AUTUMN_MODERN_BLANKET.get().toString()));
+        vehicle(LOItems.TRANSPORT_CART.get(), Items.CHEST, true, false)
+                .pattern(" A#")
+                .pattern(" B ")
+                .save(out);
 
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.AUTUMN_RACING_BLANKET.get())
-                                .define('A', Items.PURPLE_CARPET)
-                                .define('B', Items.ORANGE_CARPET)
-                                .define('C', Items.BROWN_CARPET)
-                                .pattern("ABB")
-                                .pattern("C  ")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.AUTUMN_RACING_BLANKET.get().toString()));
+        vehicle(LOItems.PLOW.get(), ItemTags.HOES, true, false)
+                .pattern(" # ")
+                .pattern("#A#")
+                .pattern(" B ")
+                .save(out);
 
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.AUTUMN_WESTERN_BLANKET.get())
-                                .define('A', Items.PURPLE_CARPET)
-                                .define('B', Items.ORANGE_CARPET)
-                                .define('C', Items.BROWN_CARPET)
-                                .pattern("ABB")
-                                .pattern("CCC")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.AUTUMN_WESTERN_BLANKET.get().toString()));
+        vehicle(LOItems.MOWER.get(), ItemTags.SHOVELS, true, false)
+                .pattern(" # ")
+                .pattern("#A#")
+                .pattern(" B ")
+                .save(out);
 
+        vehicle(LOItems.COUPE.get(), ItemTags.PLANKS, true, true)
+                .pattern("#C#")
+                .pattern("#A#")
+                .pattern("B B")
+                .save(out);
 
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.ELDERBERRY_MEDIEVAL_BLANKET.get())
-                                .define('A', Items.BLUE_CARPET)
-                                .define('D', LOTags.Items.GOLD_METAL_NUGGETS)
-                                .pattern("DAD")
-                                .pattern("DDD")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.ELDERBERRY_MEDIEVAL_BLANKET.get().toString()));
+        vehicle(LOItems.CABRIOLET.get(), ItemTags.PLANKS, true, true)
+                .pattern("C ")
+                .pattern("A#")
+                .pattern("B ")
+                .save(out);
 
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.ELDERBERRY_MODERN_BLANKET.get())
-                                .define('A', Items.BLUE_CARPET)
-                                .define('C', LOTags.Items.GOLD_METAL_NUGGETS)
-                                .pattern("AAA")
-                                .pattern("CC ")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.ELDERBERRY_MODERN_BLANKET.get().toString()));
+        // the sleigh has no axel; its C is a chest
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.SLEIGH.get())
+                .define('#', LOTags.Items.CRAFTING_METALS)
+                .define('A', LOItems.WAGON_BODY.get())
+                .define('C', Items.CHEST)
+                .pattern("#  ")
+                .pattern("#AC")
+                .pattern("###")
+                .unlockedBy("has_wood", has(ItemTags.PLANKS))
+                .save(out);
+    }
 
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.ELDERBERRY_RACING_BLANKET.get())
-                                .define('A', Items.BLUE_CARPET)
-                                .define('C', LOTags.Items.GOLD_METAL_NUGGETS)
-                                .pattern("AAA")
-                                .pattern("C  ")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.ELDERBERRY_RACING_BLANKET.get().toString()));
+    // vehicle helper
+    // A = wagon body, B = wagon axel, C = wagon cover, '#' = its own material
 
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.ELDERBERRY_WESTERN_BLANKET.get())
-                                .define('A', Items.BLUE_CARPET)
-                                .define('C', LOTags.Items.GOLD_METAL_NUGGETS)
-                                .pattern("AAA")
-                                .pattern("CCC")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.ELDERBERRY_WESTERN_BLANKET.get().toString()));
+    private ShapedRecipeBuilder vehicle(ItemLike result, Object material, boolean axel, boolean cover) {
+        ShapedRecipeBuilder builder = ShapedRecipeBuilder.shaped(RecipeCategory.MISC, result)
+                .define('#', ingredient(material))
+                .define('A', LOItems.WAGON_BODY.get());
+        if (axel) builder.define('B', LOItems.WAGON_AXEL.get());
+        if (cover) builder.define('C', LOItems.WAGON_COVER.get());
+        return builder.unlockedBy("has_wood", has(ItemTags.PLANKS));
+    }
 
+    // -- saddles --
 
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.PEACH_MEDIEVAL_BLANKET.get())
-                                .define('A', Items.PINK_CARPET)
-                                .define('B', Items.RED_CARPET)
-                                .define('C', Items.WHITE_CARPET)
-                                .define('D', LOTags.Items.GOLD_METAL_NUGGETS)
-                                .pattern("ABB")
-                                .pattern("CDC")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.PEACH_MEDIEVAL_BLANKET.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.PEACH_MODERN_BLANKET.get())
-                                .define('A', Items.PINK_CARPET)
-                                .define('B', Items.RED_CARPET)
-                                .define('C', Items.WHITE_CARPET)
-                                .pattern("ABB")
-                                .pattern("CC ")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.PEACH_MODERN_BLANKET.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.PEACH_RACING_BLANKET.get())
-                                .define('A', Items.PINK_CARPET)
-                                .define('B', Items.RED_CARPET)
-                                .define('C', Items.WHITE_CARPET)
-                                .pattern("ABB")
-                                .pattern("C  ")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.PEACH_RACING_BLANKET.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.PEACH_WESTERN_BLANKET.get())
-                                .define('A', Items.PINK_CARPET)
-                                .define('B', Items.RED_CARPET)
-                                .define('C', Items.WHITE_CARPET)
-                                .pattern("ABB")
-                                .pattern("CCC")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.PEACH_WESTERN_BLANKET.get().toString()));
-
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.SPRING_MEDIEVAL_BLANKET.get())
-                                .define('A', Items.PINK_CARPET)
-                                .define('B', Items.LIGHT_BLUE_CARPET)
-                                .define('C', Items.YELLOW_CARPET)
-                                .define('D', LOTags.Items.GOLD_METAL_NUGGETS)
-                                .pattern("ABB")
-                                .pattern("CDC")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.SPRING_MEDIEVAL_BLANKET.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.SPRING_MODERN_BLANKET.get())
-                                .define('A', Items.PINK_CARPET)
-                                .define('B', Items.LIGHT_BLUE_CARPET)
-                                .define('C', Items.YELLOW_CARPET)
-                                .pattern("ABB")
-                                .pattern("CC ")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.SPRING_MODERN_BLANKET.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.SPRING_RACING_BLANKET.get())
-                                .define('A', Items.PINK_CARPET)
-                                .define('B', Items.LIGHT_BLUE_CARPET)
-                                .define('C', Items.YELLOW_CARPET)
-                                .pattern("ABB")
-                                .pattern("C  ")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.SPRING_RACING_BLANKET.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.SPRING_WESTERN_BLANKET.get())
-                                .define('A', Items.PINK_CARPET)
-                                .define('B', Items.LIGHT_BLUE_CARPET)
-                                .define('C', Items.YELLOW_CARPET)
-                                .pattern("ABB")
-                                .pattern("CCC")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.SPRING_WESTERN_BLANKET.get().toString()));
-
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.SUMMER_MEDIEVAL_BLANKET.get())
-                                .define('A', Items.ORANGE_CARPET)
-                                .define('B', Items.RED_CARPET)
-                                .define('C', Items.YELLOW_CARPET)
-                                .define('D', LOTags.Items.GOLD_METAL_NUGGETS)
-                                .pattern("ABB")
-                                .pattern("CDC")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.SUMMER_MEDIEVAL_BLANKET.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.SUMMER_MODERN_BLANKET.get())
-                                .define('A', Items.ORANGE_CARPET)
-                                .define('B', Items.RED_CARPET)
-                                .define('C', Items.YELLOW_CARPET)
-                                .pattern("ABB")
-                                .pattern("CC ")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.SUMMER_MODERN_BLANKET.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.SUMMER_RACING_BLANKET.get())
-                                .define('A', Items.ORANGE_CARPET)
-                                .define('B', Items.RED_CARPET)
-                                .define('C', Items.YELLOW_CARPET)
-                                .pattern("ABB")
-                                .pattern("C  ")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.SUMMER_RACING_BLANKET.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.SUMMER_WESTERN_BLANKET.get())
-                                .define('A', Items.ORANGE_CARPET)
-                                .define('B', Items.RED_CARPET)
-                                .define('C', Items.YELLOW_CARPET)
-                                .pattern("ABB")
-                                .pattern("CCC")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.SUMMER_WESTERN_BLANKET.get().toString()));
-
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.WINTER_MEDIEVAL_BLANKET.get())
-                                .define('A', Items.LIGHT_BLUE_CARPET)
-                                .define('B', Items.WHITE_CARPET)
-                                .define('C', Items.BROWN_CARPET)
-                                .define('D', LOTags.Items.GOLD_METAL_NUGGETS)
-                                .pattern("ABB")
-                                .pattern("CDC")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.WINTER_MEDIEVAL_BLANKET.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.WINTER_MODERN_BLANKET.get())
-                                .define('A', Items.LIGHT_BLUE_CARPET)
-                                .define('B', Items.WHITE_CARPET)
-                                .define('C', Items.BROWN_CARPET)
-                                .pattern("ABB")
-                                .pattern("CC ")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.WINTER_MODERN_BLANKET.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.WINTER_RACING_BLANKET.get())
-                                .define('A', Items.LIGHT_BLUE_CARPET)
-                                .define('B', Items.WHITE_CARPET)
-                                .define('C', Items.BROWN_CARPET)
-                                .pattern("ABB")
-                                .pattern("C  ")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.WINTER_RACING_BLANKET.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.WINTER_WESTERN_BLANKET.get())
-                                .define('A', Items.LIGHT_BLUE_CARPET)
-                                .define('B', Items.WHITE_CARPET)
-                                .define('C', Items.BROWN_CARPET)
-                                .pattern("ABB")
-                                .pattern("CCC")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.WINTER_WESTERN_BLANKET.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.PRIDE_MEDIEVAL_BLANKET.get())
-                                .define('A', Items.RED_CARPET)
-                                .define('B', Items.YELLOW_CARPET)
-                                .define('C', Items.BLUE_CARPET)
-                                .define('D', Items.PURPLE_CARPET)
-                                .pattern("ABB")
-                                .pattern("CDC")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.PRIDE_MEDIEVAL_BLANKET.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.PRIDE_MODERN_BLANKET.get())
-                                .define('A', Items.RED_CARPET)
-                                .define('B', Items.YELLOW_CARPET)
-                                .define('C', Items.BLUE_CARPET)
-                                .pattern("ABB")
-                                .pattern("CC ")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.PRIDE_MODERN_BLANKET.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.PRIDE_RACING_BLANKET.get())
-                                .define('A', Items.RED_CARPET)
-                                .define('B', Items.YELLOW_CARPET)
-                                .define('C', Items.BLUE_CARPET)
-                                .pattern("ABB")
-                                .pattern("C  ")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.PRIDE_RACING_BLANKET.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.PRIDE_WESTERN_BLANKET.get())
-                                .define('A', Items.RED_CARPET)
-                                .define('B', Items.YELLOW_CARPET)
-                                .define('C', Items.BLUE_CARPET)
-                                .pattern("ABB")
-                                .pattern("CCC")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.PRIDE_WESTERN_BLANKET.get().toString()));
-
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.LESBIAN_MEDIEVAL_BLANKET.get())
-                                .define('A', Items.ORANGE_CARPET)
-                                .define('B', Items.WHITE_CARPET)
-                                .define('C', Items.PINK_CARPET)
-                                .pattern("ABB")
-                                .pattern("CCC")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.LESBIAN_MEDIEVAL_BLANKET.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.LESBIAN_MODERN_BLANKET.get())
-                                .define('A', Items.ORANGE_CARPET)
-                                .define('B', Items.WHITE_CARPET)
-                                .define('C', Items.PINK_CARPET)
-                                .pattern("ABB")
-                                .pattern("CC ")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.LESBIAN_MODERN_BLANKET.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.LESBIAN_RACING_BLANKET.get())
-                                .define('A', Items.ORANGE_CARPET)
-                                .define('B', Items.WHITE_CARPET)
-                                .define('C', Items.PINK_CARPET)
-                                .pattern("ABB")
-                                .pattern("C  ")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.LESBIAN_RACING_BLANKET.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.LESBIAN_WESTERN_BLANKET.get())
-                                .define('A', Items.ORANGE_CARPET)
-                                .define('B', Items.WHITE_CARPET)
-                                .define('C', Items.PINK_CARPET)
-                                .pattern("ABB")
-                                .pattern("CCC")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.LESBIAN_WESTERN_BLANKET.get().toString()));
-
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.NONBINARY_MEDIEVAL_BLANKET.get())
-                                .define('A', Items.YELLOW_CARPET)
-                                .define('B', Items.WHITE_CARPET)
-                                .define('C', Items.PURPLE_CARPET)
-                                .pattern("ABB")
-                                .pattern("CCC")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.NONBINARY_MEDIEVAL_BLANKET.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.NONBINARY_MODERN_BLANKET.get())
-                                .define('A', Items.YELLOW_CARPET)
-                                .define('B', Items.WHITE_CARPET)
-                                .define('C', Items.PURPLE_CARPET)
-                                .pattern("ABB")
-                                .pattern("CC ")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.NONBINARY_MODERN_BLANKET.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.NONBINARY_RACING_BLANKET.get())
-                                .define('A', Items.YELLOW_CARPET)
-                                .define('B', Items.WHITE_CARPET)
-                                .define('C', Items.PURPLE_CARPET)
-                                .pattern("ABB")
-                                .pattern("C  ")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.NONBINARY_RACING_BLANKET.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.NONBINARY_WESTERN_BLANKET.get())
-                                .define('A', Items.YELLOW_CARPET)
-                                .define('B', Items.WHITE_CARPET)
-                                .define('C', Items.PURPLE_CARPET)
-                                .pattern("ABB")
-                                .pattern("CCC")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.NONBINARY_WESTERN_BLANKET.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.BI_MEDIEVAL_BLANKET.get())
-                                .define('A', Items.PINK_CARPET)
-                                .define('B', Items.PURPLE_CARPET)
-                                .define('C', Items.BLUE_CARPET)
-                                .pattern("ABB")
-                                .pattern("CCC")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.BI_MEDIEVAL_BLANKET.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.BI_MODERN_BLANKET.get())
-                                .define('A', Items.PINK_CARPET)
-                                .define('B', Items.PURPLE_CARPET)
-                                .define('C', Items.BLUE_CARPET)
-                                .pattern("ABB")
-                                .pattern("CC ")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.BI_MODERN_BLANKET.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.BI_RACING_BLANKET.get())
-                                .define('A', Items.PINK_CARPET)
-                                .define('B', Items.PURPLE_CARPET)
-                                .define('C', Items.BLUE_CARPET)
-                                .pattern("ABB")
-                                .pattern("C  ")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.BI_RACING_BLANKET.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.BI_WESTERN_BLANKET.get())
-                                .define('A', Items.PINK_CARPET)
-                                .define('B', Items.PURPLE_CARPET)
-                                .define('C', Items.BLUE_CARPET)
-                                .pattern("ABB")
-                                .pattern("CCC")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.BI_WESTERN_BLANKET.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.TRANS_MEDIEVAL_BLANKET.get())
-                                .define('A', Items.PINK_CARPET)
-                                .define('B', Items.WHITE_CARPET)
-                                .define('C', Items.BLUE_CARPET)
-                                .pattern("ABB")
-                                .pattern("CCC")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.TRANS_MEDIEVAL_BLANKET.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.TRANS_MODERN_BLANKET.get())
-                                .define('A', Items.PINK_CARPET)
-                                .define('B', Items.WHITE_CARPET)
-                                .define('C', Items.BLUE_CARPET)
-                                .pattern("ABB")
-                                .pattern("CC ")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.TRANS_MODERN_BLANKET.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.TRANS_RACING_BLANKET.get())
-                                .define('A', Items.PINK_CARPET)
-                                .define('B', Items.WHITE_CARPET)
-                                .define('C', Items.BLUE_CARPET)
-                                .pattern("ABB")
-                                .pattern("C  ")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.TRANS_RACING_BLANKET.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new BlanketConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "blanket_config_condition")))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.TRANS_WESTERN_BLANKET.get())
-                                .define('A', Items.PINK_CARPET)
-                                .define('B', Items.WHITE_CARPET)
-                                .define('C', Items.BLUE_CARPET)
-                                .pattern("ABB")
-                                .pattern("CCC")
-                                .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, LOItems.TRANS_WESTERN_BLANKET.get().toString()));
-
-
-//        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOBlocks.ACACIA_RABBIT_HUTCH.get(), 4)
-//                .define('A', Blocks.ACACIA_LOG)
-//                .define('B', Blocks.ACACIA_PLANKS)
-//                .define('C', Items.STICK)
-//                .pattern("AAA")
-//                .pattern("BCB")
-//                .pattern("BBB")
-//                .unlockedBy("has_log", inventoryTrigger(ItemPredicate.Builder.item()
-//                        .of(Blocks.ACACIA_LOG).build()))
-//                .save(pFinishedRecipeConsumer);
-//
-//        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOBlocks.BAMBOO_RABBIT_HUTCH.get(), 4)
-//                .define('A', Blocks.BAMBOO_BLOCK)
-//                .define('B', Blocks.BAMBOO_PLANKS)
-//                .define('C', Items.STICK)
-//                .pattern("AAA")
-//                .pattern("BCB")
-//                .pattern("BBB")
-//                .unlockedBy("has_log", inventoryTrigger(ItemPredicate.Builder.item()
-//                        .of(Blocks.BAMBOO_BLOCK).build()))
-//                .save(pFinishedRecipeConsumer);
-//
-//        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOBlocks.BIRCH_RABBIT_HUTCH.get(), 4)
-//                .define('A', Blocks.BIRCH_LOG)
-//                .define('B', Blocks.BIRCH_PLANKS)
-//                .define('C', Items.STICK)
-//                .pattern("AAA")
-//                .pattern("BCB")
-//                .pattern("BBB")
-//                .unlockedBy("has_log", inventoryTrigger(ItemPredicate.Builder.item()
-//                        .of(Blocks.BIRCH_LOG).build()))
-//                .save(pFinishedRecipeConsumer);
-//
-//        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOBlocks.CHERRY_RABBIT_HUTCH.get(), 4)
-//                .define('A', Blocks.CHERRY_LOG)
-//                .define('B', Blocks.CHERRY_PLANKS)
-//                .define('C', Items.STICK)
-//                .pattern("AAA")
-//                .pattern("BCB")
-//                .pattern("BBB")
-//                .unlockedBy("has_log", inventoryTrigger(ItemPredicate.Builder.item()
-//                        .of(Blocks.CHERRY_LOG).build()))
-//                .save(pFinishedRecipeConsumer);
-//
-//        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOBlocks.CRIMSON_RABBIT_HUTCH.get(), 4)
-//                .define('A', Blocks.CRIMSON_STEM)
-//                .define('B', Blocks.CRIMSON_PLANKS)
-//                .define('C', Items.STICK)
-//                .pattern("AAA")
-//                .pattern("BCB")
-//                .pattern("BBB")
-//                .unlockedBy("has_log", inventoryTrigger(ItemPredicate.Builder.item()
-//                        .of(Blocks.CRIMSON_STEM).build()))
-//                .save(pFinishedRecipeConsumer);
-//
-//        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOBlocks.DARK_OAK_RABBIT_HUTCH.get(), 4)
-//                .define('A', Blocks.DARK_OAK_LOG)
-//                .define('B', Blocks.DARK_OAK_PLANKS)
-//                .define('C', Items.STICK)
-//                .pattern("AAA")
-//                .pattern("BCB")
-//                .pattern("BBB")
-//                .unlockedBy("has_log", inventoryTrigger(ItemPredicate.Builder.item()
-//                        .of(Blocks.DARK_OAK_LOG).build()))
-//                .save(pFinishedRecipeConsumer);
-//
-//        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOBlocks.JUNGLE_RABBIT_HUTCH.get(), 4)
-//                .define('A', Blocks.JUNGLE_LOG)
-//                .define('B', Blocks.JUNGLE_PLANKS)
-//                .define('C', Items.STICK)
-//                .pattern("AAA")
-//                .pattern("BCB")
-//                .pattern("BBB")
-//                .unlockedBy("has_log", inventoryTrigger(ItemPredicate.Builder.item()
-//                        .of(Blocks.JUNGLE_LOG).build()))
-//                .save(pFinishedRecipeConsumer);
-//
-//        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOBlocks.MANGROVE_RABBIT_HUTCH.get(), 4)
-//                .define('A', Blocks.MANGROVE_LOG)
-//                .define('B', Blocks.MANGROVE_PLANKS)
-//                .define('C', Items.STICK)
-//                .pattern("AAA")
-//                .pattern("BCB")
-//                .pattern("BBB")
-//                .unlockedBy("has_log", inventoryTrigger(ItemPredicate.Builder.item()
-//                        .of(Blocks.MANGROVE_LOG).build()))
-//                .save(pFinishedRecipeConsumer);
-//
-//        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOBlocks.OAK_RABBIT_HUTCH.get(), 4)
-//                .define('A', Blocks.OAK_LOG)
-//                .define('B', Blocks.OAK_PLANKS)
-//                .define('C', Items.STICK)
-//                .pattern("AAA")
-//                .pattern("BCB")
-//                .pattern("BBB")
-//                .unlockedBy("has_log", inventoryTrigger(ItemPredicate.Builder.item()
-//                        .of(Blocks.OAK_LOG).build()))
-//                .save(pFinishedRecipeConsumer);
-//
-//        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOBlocks.SPRUCE_RABBIT_HUTCH.get(), 4)
-//                .define('A', Blocks.SPRUCE_LOG)
-//                .define('B', Blocks.SPRUCE_PLANKS)
-//                .define('C', Items.STICK)
-//                .pattern("AAA")
-//                .pattern("BCB")
-//                .pattern("BBB")
-//                .unlockedBy("has_log", inventoryTrigger(ItemPredicate.Builder.item()
-//                        .of(Blocks.SPRUCE_LOG).build()))
-//                .save(pFinishedRecipeConsumer);
-//
-//        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOBlocks.WARPED_RABBIT_HUTCH.get(), 4)
-//                .define('A', Blocks.WARPED_STEM)
-//                .define('B', Blocks.WARPED_PLANKS)
-//                .define('C', Items.STICK)
-//                .pattern("AAA")
-//                .pattern("BCB")
-//                .pattern("BBB")
-//                .unlockedBy("has_log", inventoryTrigger(ItemPredicate.Builder.item()
-//                        .of(Blocks.WARPED_STEM).build()))
-//                .save(pFinishedRecipeConsumer);
-
-
+    private void saddles(Consumer<FinishedRecipe> out) {
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Items.SADDLE)
                 .define('A', Items.LEATHER)
                 .define('B', LOTags.Items.CRAFTING_METAL_NUGGETS)
                 .pattern("AAA")
                 .pattern("A A")
                 .pattern("B B")
-                .unlockedBy("has_leather", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.LEATHER).build()))
-                .save(pFinishedRecipeConsumer);
-
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.BLACK_SADDLE.get())
-                .requires(Items.SADDLE)
-                .requires(Items.BLACK_DYE)
-                .unlockedBy("has_saddle", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.SADDLE)
-                        .build()))
-                .save(pFinishedRecipeConsumer);
-
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.WHITE_SADDLE.get())
-                .requires(Items.SADDLE)
-                .requires(Items.WHITE_DYE)
-                .unlockedBy("has_saddle", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.SADDLE)
-                        .build()))
-                .save(pFinishedRecipeConsumer);
+                .unlockedBy("has_leather", has(Items.LEATHER))
+                .save(out);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.LIGHT_SADDLE.get())
                 .define('A', Items.LEATHER)
                 .define('B', LOTags.Items.CRAFTING_METAL_NUGGETS)
                 .pattern("AAA")
                 .pattern("B B")
-                .unlockedBy("has_leather", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.LEATHER).build()))
-                .save(pFinishedRecipeConsumer);
-
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.BLACK_LIGHT_SADDLE.get())
-                .requires(LOItems.LIGHT_SADDLE.get())
-                .requires(Items.BLACK_DYE)
-                .unlockedBy("has_saddle", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.SADDLE)
-                        .build()))
-                .save(pFinishedRecipeConsumer);
-
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.WHITE_LIGHT_SADDLE.get())
-                .requires(LOItems.LIGHT_SADDLE.get())
-                .requires(Items.WHITE_DYE)
-                .unlockedBy("has_saddle", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.SADDLE)
-                        .build()))
-                .save(pFinishedRecipeConsumer);
+                .unlockedBy("has_leather", has(Items.LEATHER))
+                .save(out);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.HEAVY_SADDLE.get())
                 .define('A', Items.LEATHER)
@@ -1228,223 +352,210 @@ public class LORecipeMaker extends RecipeProvider implements IConditionBuilder {
                 .pattern("AAA")
                 .pattern("AAA")
                 .pattern("B B")
-                .unlockedBy("has_leather", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.LEATHER).build()))
-                .save(pFinishedRecipeConsumer);
+                .unlockedBy("has_leather", has(Items.LEATHER))
+                .save(out);
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.BLACK_HEAVY_SADDLE.get())
-                .requires(LOItems.HEAVY_SADDLE.get())
-                .requires(Items.BLACK_DYE)
-                .unlockedBy("has_saddle", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.SADDLE)
-                        .build()))
-                .save(pFinishedRecipeConsumer);
+        // dyed saddles: saddle + dye
+        dyedSaddle(out, LOItems.BLACK_SADDLE.get(), Items.SADDLE, Items.BLACK_DYE);
+        dyedSaddle(out, LOItems.WHITE_SADDLE.get(), Items.SADDLE, Items.WHITE_DYE);
+        dyedSaddle(out, LOItems.BLACK_LIGHT_SADDLE.get(), LOItems.LIGHT_SADDLE.get(), Items.BLACK_DYE);
+        dyedSaddle(out, LOItems.WHITE_LIGHT_SADDLE.get(), LOItems.LIGHT_SADDLE.get(), Items.WHITE_DYE);
+        dyedSaddle(out, LOItems.BLACK_HEAVY_SADDLE.get(), LOItems.HEAVY_SADDLE.get(), Items.BLACK_DYE);
+        dyedSaddle(out, LOItems.WHITE_HEAVY_SADDLE.get(), LOItems.HEAVY_SADDLE.get(), Items.WHITE_DYE);
+    }
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.WHITE_HEAVY_SADDLE.get())
-                .requires(LOItems.HEAVY_SADDLE.get())
-                .requires(Items.WHITE_DYE)
-                .unlockedBy("has_saddle", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.SADDLE)
-                        .build()))
-                .save(pFinishedRecipeConsumer);
+    private void dyedSaddle(Consumer<FinishedRecipe> out, ItemLike result, ItemLike saddle, ItemLike dye) {
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, result)
+                .requires(saddle)
+                .requires(dye)
+                .unlockedBy("has_saddle", has(Items.SADDLE))
+                .save(out);
+    }
 
+    // -- holiday stuff --
+    // only used up when holiday config is enabled
 
+    private void holiday(Consumer<FinishedRecipe> out) {
+        // holiday tack: tack + red dye + gold
+        holidayTack(out, LOItems.HOLIDAY_WAGON_HARNESS.get(), LOItems.WAGON_HARNESS.get(), "has_harness", LOItems.WAGON_HARNESS.get());
+        holidayTack(out, LOItems.HOLIDAY_SADDLE.get(), Items.SADDLE, "has_saddle", Items.SADDLE);
+        holidayTack(out, LOItems.HOLIDAY_LIGHT_SADDLE.get(), LOItems.LIGHT_SADDLE.get(), "has_saddle", Items.SADDLE);
+        holidayTack(out, LOItems.HOLIDAY_HEAVY_SADDLE.get(), LOItems.HEAVY_SADDLE.get(), "has_saddle", Items.SADDLE);
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.RAW_CHEESE.get())
-                .requires(LOItems.COW_MILK_JUG.get())
-                .requires(LOItems.COW_MILK_JUG.get())
-                .unlockedBy("has_milk", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(LOTags.Items.MILK)
-                        .build()))
-                .save(pFinishedRecipeConsumer);
+        conditional(out, holidayOn(),
+                ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.RED_NOSE.get())
+                        .requires(Items.RED_DYE, 4)
+                        .unlockedBy("has_red_dye", has(Items.RED_DYE)));
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.RAW_SHEEP_CHEESE.get())
-                .requires(LOItems.SHEEP_MILK_JUG.get())
-                .requires(LOItems.SHEEP_MILK_JUG.get())
-                .unlockedBy("has_milk", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(LOTags.Items.MILK)
-                        .build()))
-                .save(pFinishedRecipeConsumer);
+        conditional(out, holidayOn(),
+                ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.RAINBOW_STRING_LIGHTS.get())
+                        .define('A', LOTags.Items.STRING)
+                        .define('B', Items.RED_DYE)
+                        .define('C', Items.YELLOW_DYE)
+                        .define('D', Items.BLUE_DYE)
+                        .pattern("B D")
+                        .pattern(" A ")
+                        .pattern("D C")
+                        .unlockedBy("has_string", has(LOTags.Items.STRING)));
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.RAW_LLAMA_CHEESE.get())
-                .requires(LOItems.LLAMA_MILK_JUG.get())
-                .requires(LOItems.LLAMA_MILK_JUG.get())
-                .unlockedBy("has_milk", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(LOTags.Items.MILK)
-                        .build()))
-                .save(pFinishedRecipeConsumer);
+        stringLights(out, LOItems.YELLOW_STRING_LIGHTS.get(), Items.YELLOW_DYE);
+        stringLights(out, LOItems.RED_STRING_LIGHTS.get(), Items.RED_DYE);
+        stringLights(out, LOItems.BLUE_STRING_LIGHTS.get(), Items.BLUE_DYE);
+    }
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.RAW_GOAT_CHEESE.get())
-                .requires(LOItems.GOAT_MILK_JUG.get())
-                .requires(LOItems.GOAT_MILK_JUG.get())
-                .unlockedBy("has_milk", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(LOTags.Items.MILK)
-                        .build()))
-                .save(pFinishedRecipeConsumer);
+    private void holidayTack(Consumer<FinishedRecipe> out, ItemLike result, ItemLike tack, String unlockName, ItemLike unlockItem) {
+        conditional(out, holidayOn(),
+                ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, result)
+                        .requires(tack)
+                        .requires(Items.RED_DYE)
+                        .requires(LOTags.Items.GOLD_METALS)
+                        .unlockedBy(unlockName, has(unlockItem)));
+    }
 
+    private void stringLights(Consumer<FinishedRecipe> out, ItemLike result, ItemLike dye) {
+        conditional(out, holidayOn(),
+                ShapedRecipeBuilder.shaped(RecipeCategory.MISC, result)
+                        .define('A', LOTags.Items.STRING)
+                        .define('B', dye)
+                        .pattern("B B")
+                        .pattern(" A ")
+                        .pattern("B B")
+                        .unlockedBy("has_string", has(LOTags.Items.STRING)));
+    }
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.BEEF_STRIPS.get(), 2)
-                .requires(LOItems.UTILITY_KNIFE.get())
-                .requires(LOTags.Items.MAKES_BEEF_JERKY)
-                .unlockedBy("has_knife", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(LOItems.UTILITY_KNIFE.get())
-                        .build()))
-                .save(pFinishedRecipeConsumer);
+    // -- themed blankets --
+    // only used when blanket config is enabled
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.CHICKEN_STRIPS.get(), 2)
-                .requires(LOItems.UTILITY_KNIFE.get())
-                .requires(LOTags.Items.MAKES_CHICKEN_JERKY)
-                .unlockedBy("has_knife", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(LOItems.UTILITY_KNIFE.get())
-                        .build()))
-                .save(pFinishedRecipeConsumer);
+    private void themedBlankets(Consumer<FinishedRecipe> out) {
+        // carpets A, B, C; D = gold nugget (used in medieval variant)
+        themedBlanket(out, "american", Items.BLUE_CARPET, Items.RED_CARPET, Items.WHITE_CARPET, LOTags.Items.GOLD_METAL_NUGGETS);
+        themedBlanket(out, "autumn", Items.PURPLE_CARPET, Items.ORANGE_CARPET, Items.BROWN_CARPET, LOTags.Items.GOLD_METAL_NUGGETS);
+        themedBlanket(out, "peach", Items.PINK_CARPET, Items.RED_CARPET, Items.WHITE_CARPET, LOTags.Items.GOLD_METAL_NUGGETS);
+        themedBlanket(out, "spring", Items.PINK_CARPET, Items.LIGHT_BLUE_CARPET, Items.YELLOW_CARPET, LOTags.Items.GOLD_METAL_NUGGETS);
+        themedBlanket(out, "summer", Items.ORANGE_CARPET, Items.RED_CARPET, Items.YELLOW_CARPET, LOTags.Items.GOLD_METAL_NUGGETS);
+        themedBlanket(out, "winter", Items.LIGHT_BLUE_CARPET, Items.WHITE_CARPET, Items.BROWN_CARPET, LOTags.Items.GOLD_METAL_NUGGETS);
+        themedBlanket(out, "pride", Items.RED_CARPET, Items.YELLOW_CARPET, Items.BLUE_CARPET, Items.PURPLE_CARPET);
+        themedBlanket(out, "lesbian", Items.ORANGE_CARPET, Items.WHITE_CARPET, Items.PINK_CARPET, LOTags.Items.GOLD_METAL_NUGGETS);
+        themedBlanket(out, "nonbinary", Items.YELLOW_CARPET, Items.WHITE_CARPET, Items.PURPLE_CARPET, LOTags.Items.GOLD_METAL_NUGGETS);
+        themedBlanket(out, "bi", Items.PINK_CARPET, Items.PURPLE_CARPET, Items.BLUE_CARPET, LOTags.Items.GOLD_METAL_NUGGETS);
+        themedBlanket(out, "trans", Items.PINK_CARPET, Items.WHITE_CARPET, Items.BLUE_CARPET, LOTags.Items.GOLD_METAL_NUGGETS);
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.PORK_STRIPS.get(), 2)
-                .requires(LOItems.UTILITY_KNIFE.get())
-                .requires(LOTags.Items.MAKES_PORK_JERKY)
-                .unlockedBy("has_knife", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(LOItems.UTILITY_KNIFE.get())
-                        .build()))
-                .save(pFinishedRecipeConsumer);
+        // elderberry
+        blanket(out, "elderberry_medieval_blanket", Items.BLUE_CARPET, null, null, LOTags.Items.GOLD_METAL_NUGGETS, "DAD", "DDD");
+        blanket(out, "elderberry_modern_blanket", Items.BLUE_CARPET, null, LOTags.Items.GOLD_METAL_NUGGETS, null, "AAA", "CC ");
+        blanket(out, "elderberry_racing_blanket", Items.BLUE_CARPET, null, LOTags.Items.GOLD_METAL_NUGGETS, null, "AAA", "C  ");
+        blanket(out, "elderberry_western_blanket", Items.BLUE_CARPET, null, LOTags.Items.GOLD_METAL_NUGGETS, null, "AAA", "CCC");
+    }
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.MUTTON_STRIPS.get(), 2)
-                .requires(LOItems.UTILITY_KNIFE.get())
-                .requires(LOTags.Items.MAKES_MUTTON_JERKY)
-                .unlockedBy("has_knife", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(LOItems.UTILITY_KNIFE.get())
-                        .build()))
-                .save(pFinishedRecipeConsumer);
+    // blanket styles per theme
+    private void themedBlanket(Consumer<FinishedRecipe> out, String theme, ItemLike a, ItemLike b, ItemLike c, Object medievalD) {
+        blanket(out, theme + "_medieval_blanket", a, b, c, medievalD, "ABB", "CDC");
+        blanket(out, theme + "_modern_blanket", a, b, c, null, "ABB", "CC ");
+        blanket(out, theme + "_racing_blanket", a, b, c, null, "ABB", "C  ");
+        blanket(out, theme + "_western_blanket", a, b, c, null, "ABB", "CCC");
+    }
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.FISH_STRIPS.get(), 2)
-                .requires(LOItems.UTILITY_KNIFE.get())
-                .requires(LOTags.Items.MAKES_FISH_JERKY)
-                .unlockedBy("has_knife", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(LOItems.UTILITY_KNIFE.get())
-                        .build()))
-                .save(pFinishedRecipeConsumer);
+    // blanket helper
+    private void blanket(Consumer<FinishedRecipe> out, String name, Object a, Object b, Object c, Object d, String... pattern) {
+        ShapedRecipeBuilder builder = ShapedRecipeBuilder.shaped(RecipeCategory.MISC, item(name));
+        if (a != null) builder.define('A', ingredient(a));
+        if (b != null) builder.define('B', ingredient(b));
+        if (c != null) builder.define('C', ingredient(c));
+        if (d != null) builder.define('D', ingredient(d));
+        for (String row : pattern) builder.pattern(row);
+        conditional(out, blanketsOn(), builder.unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS)));
+    }
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.GAME_STRIPS.get(), 2)
-                .requires(LOItems.UTILITY_KNIFE.get())
-                .requires(LOTags.Items.MAKES_GAME_JERKY)
-                .unlockedBy("has_knife", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(LOItems.UTILITY_KNIFE.get())
-                        .build()))
-                .save(pFinishedRecipeConsumer);
-
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.GENERIC_STRIPS.get(), 2)
-                .requires(LOItems.UTILITY_KNIFE.get())
-                .requires(LOTags.Items.MAKES_GENERIC_JERKY)
-                .unlockedBy("has_knife", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(LOItems.UTILITY_KNIFE.get())
-                        .build()))
-                .save(pFinishedRecipeConsumer);
-
-
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.UTILITY_KNIFE.get())
-                .define('A', Tags.Items.STONE)
-                .define('B', Items.STICK)
-                .pattern(" A")
-                .pattern("B ")
-                .unlockedBy("has_stone", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Tags.Items.STONE).build()))
-                .save(pFinishedRecipeConsumer);
-
+    // -- horse armor --
+    private void horseArmor(Consumer<FinishedRecipe> out) {
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Items.LEATHER_HORSE_ARMOR)
                 .define('A', Items.LEATHER)
                 .define('B', ItemTags.WOOL_CARPETS)
                 .pattern("  A")
                 .pattern("AAA")
                 .pattern("ABA")
-                .unlockedBy("has_leather", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.LEATHER).build()))
-                .save(pFinishedRecipeConsumer);
+                .unlockedBy("has_leather", has(Items.LEATHER))
+                .save(out);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.CHAINMAIL_HORSE_ARMOR.get())
+        horseArmor(out, LOItems.CHAINMAIL_HORSE_ARMOR.get(), Items.CHAIN);
+        horseArmor(out, Items.IRON_HORSE_ARMOR, Items.IRON_INGOT);
+        horseArmor(out, Items.GOLDEN_HORSE_ARMOR, LOTags.Items.GOLD_METALS);
+        horseArmor(out, Items.DIAMOND_HORSE_ARMOR, Items.DIAMOND);
+        horseArmor(out, LOItems.EMERALD_HORSE_ARMOR.get(), Items.EMERALD);
+        horseArmor(out, LOItems.QUARTZ_HORSE_ARMOR.get(), Items.QUARTZ);
+        horseArmor(out, LOItems.COPPER_HORSE_ARMOR.get(), Items.COPPER_INGOT);
+    }
+
+    private void horseArmor(Consumer<FinishedRecipe> out, ItemLike armor, Object material) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, armor)
                 .define('A', Items.LEATHER)
                 .define('B', ItemTags.WOOL_CARPETS)
-                .define('C', Items.CHAIN)
+                .define('C', ingredient(material))
                 .pattern("  C")
                 .pattern("CCC")
                 .pattern("ABA")
-                .unlockedBy("has_leather", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.LEATHER).build()))
-                .save(pFinishedRecipeConsumer);
+                .unlockedBy("has_leather", has(Items.LEATHER))
+                .save(out);
+    }
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Items.IRON_HORSE_ARMOR)
-                .define('A', Items.LEATHER)
-                .define('B', ItemTags.WOOL_CARPETS)
-                .define('C', Items.IRON_INGOT)
-                .pattern("  C")
-                .pattern("CCC")
-                .pattern("ABA")
-                .unlockedBy("has_leather", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.LEATHER).build()))
-                .save(pFinishedRecipeConsumer);
+    // -- food --
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Items.GOLDEN_HORSE_ARMOR)
-                .define('A', Items.LEATHER)
-                .define('B', ItemTags.WOOL_CARPETS)
-                .define('C', LOTags.Items.GOLD_METALS)
-                .pattern("  C")
-                .pattern("CCC")
-                .pattern("ABA")
-                .unlockedBy("has_leather", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.LEATHER).build()))
-                .save(pFinishedRecipeConsumer);
+    private void food(Consumer<FinishedRecipe> out) {
+        // milk jugs
+        milkJug(out, LOItems.COW_MILK_JUG.get(), Items.MILK_BUCKET);
+        milkJug(out, LOItems.SHEEP_MILK_JUG.get(), LOItems.SHEEP_MILK_BUCKET.get());
+        milkJug(out, LOItems.LLAMA_MILK_JUG.get(), LOItems.LLAMA_MILK_BUCKET.get());
+        milkJug(out, LOItems.GOAT_MILK_JUG.get(), LOItems.GOAT_MILK_BUCKET.get());
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Items.DIAMOND_HORSE_ARMOR)
-                .define('A', Items.LEATHER)
-                .define('B', ItemTags.WOOL_CARPETS)
-                .define('C', Items.DIAMOND)
-                .pattern("  C")
-                .pattern("CCC")
-                .pattern("ABA")
-                .unlockedBy("has_leather", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.LEATHER).build()))
-                .save(pFinishedRecipeConsumer);
+        // raw cheese
+        rawCheese(out, LOItems.RAW_CHEESE.get(), LOItems.COW_MILK_JUG.get());
+        rawCheese(out, LOItems.RAW_SHEEP_CHEESE.get(), LOItems.SHEEP_MILK_JUG.get());
+        rawCheese(out, LOItems.RAW_LLAMA_CHEESE.get(), LOItems.LLAMA_MILK_JUG.get());
+        rawCheese(out, LOItems.RAW_GOAT_CHEESE.get(), LOItems.GOAT_MILK_JUG.get());
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.EMERALD_HORSE_ARMOR.get())
-                .define('A', Items.LEATHER)
-                .define('B', ItemTags.WOOL_CARPETS)
-                .define('C', Items.EMERALD)
-                .pattern("  C")
-                .pattern("CCC")
-                .pattern("ABA")
-                .unlockedBy("has_leather", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.LEATHER).build()))
-                .save(pFinishedRecipeConsumer);
+        // jerky strips
+        strips(out, LOItems.BEEF_STRIPS.get(), LOTags.Items.MAKES_BEEF_JERKY);
+        strips(out, LOItems.CHICKEN_STRIPS.get(), LOTags.Items.MAKES_CHICKEN_JERKY);
+        strips(out, LOItems.PORK_STRIPS.get(), LOTags.Items.MAKES_PORK_JERKY);
+        strips(out, LOItems.MUTTON_STRIPS.get(), LOTags.Items.MAKES_MUTTON_JERKY);
+        strips(out, LOItems.FISH_STRIPS.get(), LOTags.Items.MAKES_FISH_JERKY);
+        strips(out, LOItems.GAME_STRIPS.get(), LOTags.Items.MAKES_GAME_JERKY);
+        strips(out, LOItems.GENERIC_STRIPS.get(), LOTags.Items.MAKES_GENERIC_JERKY);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.QUARTZ_HORSE_ARMOR.get())
-                .define('A', Items.LEATHER)
-                .define('B', ItemTags.WOOL_CARPETS)
-                .define('C', Items.QUARTZ)
-                .pattern("  C")
-                .pattern("CCC")
-                .pattern("ABA")
-                .unlockedBy("has_leather", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.LEATHER).build()))
-                .save(pFinishedRecipeConsumer);
+        // soups
+        soup(out, LOItems.CARROT_SOUP.get(), Items.CARROT, 6);
+        soup(out, LOItems.GLOW_BERRY_SOUP.get(), Items.GLOW_BERRIES, 6);
+        soup(out, LOItems.MELON_SOUP.get(), Items.MELON_SLICE, 6);
+        soup(out, LOItems.POTATO_SOUP.get(), Items.POTATO, 6);
+        soup(out, LOItems.PUMPKIN_SOUP.get(), Items.PUMPKIN, 3);
+        soup(out, LOItems.SWEET_BERRY_SOUP.get(), Items.SWEET_BERRIES, 6);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.COPPER_HORSE_ARMOR.get())
-                .define('A', Items.LEATHER)
-                .define('B', ItemTags.WOOL_CARPETS)
-                .define('C', Items.COPPER_INGOT)
-                .pattern("  C")
-                .pattern("CCC")
-                .pattern("ABA")
-                .unlockedBy("has_leather", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.LEATHER).build()))
-                .save(pFinishedRecipeConsumer);
-
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.GRAIN_SOUP.get())
+                .requires(Items.WHEAT, 5)
+                .requires(LOTags.Items.MILK)
+                .requires(Items.BOWL)
+                .unlockedBy("has_bowl", has(Items.BOWL))
+                .save(out);
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.OMELETTE.get(), 1)
                 .requires(LOTags.Items.EGG)
                 .requires(LOTags.Items.EGG)
                 .requires(LOTags.Items.VEGETABLES)
-                .unlockedBy("has_egg", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(LOTags.Items.EGG)
-                        .build()))
-                .save(pFinishedRecipeConsumer);
+                .unlockedBy("has_egg", has(LOTags.Items.EGG))
+                .save(out);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.EGG_SALAD.get(), 1)
+                .requires(LOTags.Items.EGG)
+                .requires(LOTags.Items.EGG)
+                .requires(Items.BOWL)
+                .unlockedBy("has_egg", has(LOTags.Items.EGG))
+                .save(out);
+
+        // any egg makes a vanilla egg
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.EGG)
+                .requires(LOTags.Items.EGG)
+                .unlockedBy("has_egg", has(LOTags.Items.EGG))
+                .save(out);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.CHEESECAKE.get())
                 .define('A', LOTags.Items.CHEESE)
@@ -1454,151 +565,10 @@ public class LORecipeMaker extends RecipeProvider implements IConditionBuilder {
                 .pattern("BBB")
                 .pattern("DCD")
                 .pattern("BAB")
-                .unlockedBy("has_milk", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(LOTags.Items.MILK).build()))
-                .save(pFinishedRecipeConsumer);
+                .unlockedBy("has_milk", has(LOTags.Items.MILK))
+                .save(out);
 
-
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.CARROT_SOUP.get())
-                .requires(Items.CARROT)
-                .requires(Items.CARROT)
-                .requires(Items.CARROT)
-                .requires(Items.CARROT)
-                .requires(Items.CARROT)
-                .requires(Items.CARROT)
-                .requires(Items.BOWL)
-                .unlockedBy("has_bowl", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.BOWL)
-                        .build()))
-                .save(pFinishedRecipeConsumer);
-
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.GLOW_BERRY_SOUP.get())
-                .requires(Items.GLOW_BERRIES)
-                .requires(Items.GLOW_BERRIES)
-                .requires(Items.GLOW_BERRIES)
-                .requires(Items.GLOW_BERRIES)
-                .requires(Items.GLOW_BERRIES)
-                .requires(Items.GLOW_BERRIES)
-                .requires(Items.BOWL)
-                .unlockedBy("has_bowl", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.BOWL)
-                        .build()))
-                .save(pFinishedRecipeConsumer);
-
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.MELON_SOUP.get())
-                .requires(Items.MELON_SLICE)
-                .requires(Items.MELON_SLICE)
-                .requires(Items.MELON_SLICE)
-                .requires(Items.MELON_SLICE)
-                .requires(Items.MELON_SLICE)
-                .requires(Items.MELON_SLICE)
-                .requires(Items.BOWL)
-                .unlockedBy("has_bowl", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.BOWL)
-                        .build()))
-                .save(pFinishedRecipeConsumer);
-
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.POTATO_SOUP.get())
-                .requires(Items.POTATO)
-                .requires(Items.POTATO)
-                .requires(Items.POTATO)
-                .requires(Items.POTATO)
-                .requires(Items.POTATO)
-                .requires(Items.POTATO)
-                .requires(Items.BOWL)
-                .unlockedBy("has_bowl", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.BOWL)
-                        .build()))
-                .save(pFinishedRecipeConsumer);
-
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.PUMPKIN_SOUP.get())
-                .requires(Items.PUMPKIN)
-                .requires(Items.PUMPKIN)
-                .requires(Items.PUMPKIN)
-                .requires(Items.BOWL)
-                .unlockedBy("has_bowl", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.BOWL)
-                        .build()))
-                .save(pFinishedRecipeConsumer);
-
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.SWEET_BERRY_SOUP.get())
-                .requires(Items.SWEET_BERRIES)
-                .requires(Items.SWEET_BERRIES)
-                .requires(Items.SWEET_BERRIES)
-                .requires(Items.SWEET_BERRIES)
-                .requires(Items.SWEET_BERRIES)
-                .requires(Items.SWEET_BERRIES)
-                .requires(Items.BOWL)
-                .unlockedBy("has_bowl", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.BOWL)
-                        .build()))
-                .save(pFinishedRecipeConsumer);
-
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.GRAIN_SOUP.get())
-                .requires(Items.WHEAT)
-                .requires(Items.WHEAT)
-                .requires(Items.WHEAT)
-                .requires(Items.WHEAT)
-                .requires(Items.WHEAT)
-                .requires(LOTags.Items.MILK)
-                .requires(Items.BOWL)
-                .unlockedBy("has_bowl", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.BOWL)
-                        .build()))
-                .save(pFinishedRecipeConsumer);
-
-
-
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.MANE_SCISSORS.get())
-                .define('A', LOTags.Items.CRAFTING_METALS)
-                .define('B', LOTags.Items.CRAFTING_METAL_NUGGETS)
-                .pattern("A A")
-                .pattern("A A")
-                .pattern("BAB")
-                .unlockedBy("has_iron", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(LOTags.Items.CRAFTING_METALS).build()))
-                .save(pFinishedRecipeConsumer);
-
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.TAIL_SCISSORS.get())
-                .define('A', LOTags.Items.CRAFTING_METALS)
-                .define('B', LOTags.Items.CRAFTING_METAL_NUGGETS)
-                .pattern("A A")
-                .pattern("A A")
-                .pattern("ABA")
-                .unlockedBy("has_iron", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(LOTags.Items.CRAFTING_METALS).build()))
-                .save(pFinishedRecipeConsumer);
-
-
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.EGG)
-                .requires(LOTags.Items.EGG)
-                .unlockedBy("has_egg", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(LOTags.Items.EGG)
-                        .build()))
-                .save(pFinishedRecipeConsumer);
-
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.GENDER_TEST_STRIP.get(), 4)
-                .requires(Items.PAPER)
-                .requires(Items.PAPER)
-                .unlockedBy("has_paper", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.PAPER)
-                        .build()))
-                .save(pFinishedRecipeConsumer);
-
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.GENDER_TEST_STRIP.get(), 1)
-                .requires(LOItems.MALE_GENDER_TEST_STRIP.get())
-                .unlockedBy("has_paper", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.PAPER)
-                        .build()))
-                .save(pFinishedRecipeConsumer, "gender_test_strip_from_male");
-
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.GENDER_TEST_STRIP.get(), 1)
-                .requires(LOItems.FEMALE_GENDER_TEST_STRIP.get())
-                .unlockedBy("has_paper", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.PAPER)
-                        .build()))
-                .save(pFinishedRecipeConsumer, "gender_test_strip_from_female");
-
+        // vanilla cake
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Items.CAKE)
                 .define('A', LOTags.Items.MILK)
                 .define('C', Items.SUGAR)
@@ -1607,508 +577,307 @@ public class LORecipeMaker extends RecipeProvider implements IConditionBuilder {
                 .pattern("AAA")
                 .pattern("CEC")
                 .pattern("DDD")
-                .unlockedBy("has_wheat", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(Items.WHEAT).build()))
-                .save(pFinishedRecipeConsumer);
+                .unlockedBy("has_wheat", has(Items.WHEAT))
+                .save(out);
+    }
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.COW_MILK_JUG.get(), 3)
-                .requires(Items.MILK_BUCKET)
-                .unlockedBy("has_milk", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(LOTags.Items.MILK)
-                        .build()))
-                .save(pFinishedRecipeConsumer);
+    private void milkJug(Consumer<FinishedRecipe> out, ItemLike jug, ItemLike bucket) {
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, jug, 3)
+                .requires(bucket)
+                .unlockedBy("has_milk", has(LOTags.Items.MILK))
+                .save(out);
+    }
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.SHEEP_MILK_JUG.get(), 3)
-                .requires(LOItems.SHEEP_MILK_BUCKET.get())
-                .unlockedBy("has_milk", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(LOTags.Items.MILK)
-                        .build()))
-                .save(pFinishedRecipeConsumer);
+    private void rawCheese(Consumer<FinishedRecipe> out, ItemLike cheese, ItemLike jug) {
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, cheese)
+                .requires(jug, 2)
+                .unlockedBy("has_milk", has(LOTags.Items.MILK))
+                .save(out);
+    }
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.LLAMA_MILK_JUG.get(), 3)
-                .requires(LOItems.LLAMA_MILK_BUCKET.get())
-                .unlockedBy("has_milk", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(LOTags.Items.MILK)
-                        .build()))
-                .save(pFinishedRecipeConsumer);
+    private void strips(Consumer<FinishedRecipe> out, ItemLike strips, TagKey<Item> meat) {
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, strips, 2)
+                .requires(LOItems.UTILITY_KNIFE.get())
+                .requires(meat)
+                .unlockedBy("has_knife", has(LOItems.UTILITY_KNIFE.get()))
+                .save(out);
+    }
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.GOAT_MILK_JUG.get(), 3)
-                .requires(LOItems.GOAT_MILK_BUCKET.get())
-                .unlockedBy("has_milk", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(LOTags.Items.MILK)
-                        .build()))
-                .save(pFinishedRecipeConsumer);
-
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.EGG_SALAD.get(), 1)
-                .requires(LOTags.Items.EGG)
-                .requires(LOTags.Items.EGG)
+    private void soup(Consumer<FinishedRecipe> out, ItemLike soup, ItemLike ingredient, int amount) {
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, soup)
+                .requires(ingredient, amount)
                 .requires(Items.BOWL)
-                .unlockedBy("has_egg", inventoryTrigger(ItemPredicate.Builder.item()
-                        .of(LOTags.Items.EGG)
-                        .build()))
-                .save(pFinishedRecipeConsumer);
+                .unlockedBy("has_bowl", has(Items.BOWL))
+                .save(out);
+    }
 
-        SimpleCookingRecipeBuilder.smoking(Ingredient.of(LOItems.HORSE.get()), RecipeCategory.MISC, LOItems.COOKED_HORSE.get(), 0.35F, 100)
-                .unlockedBy("has_horse", has(LOItems.HORSE.get())).save(pFinishedRecipeConsumer, new ResourceLocation("dragnlivestock", "cooked_horse_smoking"));
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(LOItems.HORSE.get()), RecipeCategory.MISC, LOItems.COOKED_HORSE.get(), 0.35F, 200)
-                .unlockedBy("has_horse", has(LOItems.HORSE.get())).save(pFinishedRecipeConsumer, new ResourceLocation("dragnlivestock", "cooked_horse_smelting"));
-        SimpleCookingRecipeBuilder.campfireCooking(Ingredient.of(LOItems.HORSE.get()), RecipeCategory.MISC, LOItems.COOKED_HORSE.get(), 0.35F, 600)
-                .unlockedBy("has_horse", has(LOItems.HORSE.get())).save(pFinishedRecipeConsumer, new ResourceLocation("dragnlivestock", "cooked_horse_campfire_cooking"));
+    // -- cooking --
 
-        SimpleCookingRecipeBuilder.smoking(Ingredient.of(LOItems.LLAMA.get()), RecipeCategory.MISC, LOItems.COOKED_LLAMA.get(), 0.35F, 100)
-                .unlockedBy("has_llama", has(LOItems.LLAMA.get())).save(pFinishedRecipeConsumer, new ResourceLocation("dragnlivestock", "cooked_llama_smoking"));
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(LOItems.LLAMA.get()), RecipeCategory.MISC, LOItems.COOKED_LLAMA.get(), 0.35F, 200)
-                .unlockedBy("has_llama", has(LOItems.LLAMA.get())).save(pFinishedRecipeConsumer, new ResourceLocation("dragnlivestock", "cooked_llama_smelting"));
-        SimpleCookingRecipeBuilder.campfireCooking(Ingredient.of(LOItems.LLAMA.get()), RecipeCategory.MISC, LOItems.COOKED_LLAMA.get(), 0.35F, 600)
-                .unlockedBy("has_llama", has(LOItems.LLAMA.get())).save(pFinishedRecipeConsumer, new ResourceLocation("dragnlivestock", "cooked_llama_campfire_cooking"));
+    private void cooking(Consumer<FinishedRecipe> out) {
+        cookEveryWay(out, "horse", LOItems.HORSE.get(), LOItems.COOKED_HORSE.get());
+        cookEveryWay(out, "llama", LOItems.LLAMA.get(), LOItems.COOKED_LLAMA.get());
+        cookEveryWay(out, "unicorn", LOItems.UNICORN.get(), LOItems.COOKED_UNICORN.get());
+        cookEveryWay(out, "camel", LOItems.CAMEL.get(), LOItems.COOKED_CAMEL.get());
+        cookEveryWay(out, "chevon", LOItems.CHEVON.get(), LOItems.COOKED_CHEVON.get());
+        cookEveryWay(out, "frog", LOItems.FROG.get(), LOItems.COOKED_FROG.get());
+        cookEveryWay(out, "grub", LOItems.GRUB.get(), LOItems.COOKED_GRUB.get());
+        cookEveryWay(out, "caribou", LOItems.CARIBOU.get(), LOItems.COOKED_CARIBOU.get());
+    }
 
-        SimpleCookingRecipeBuilder.smoking(Ingredient.of(LOItems.UNICORN.get()), RecipeCategory.MISC, LOItems.COOKED_UNICORN.get(), 0.35F, 100)
-                .unlockedBy("has_unicorn", has(LOItems.UNICORN.get())).save(pFinishedRecipeConsumer, new ResourceLocation("dragnlivestock", "cooked_unicorn_smoking"));
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(LOItems.UNICORN.get()), RecipeCategory.MISC, LOItems.COOKED_UNICORN.get(), 0.35F, 200)
-                .unlockedBy("has_unicorn", has(LOItems.UNICORN.get())).save(pFinishedRecipeConsumer, new ResourceLocation("dragnlivestock", "cooked_unicorn_smelting"));
-        SimpleCookingRecipeBuilder.campfireCooking(Ingredient.of(LOItems.UNICORN.get()), RecipeCategory.MISC, LOItems.COOKED_UNICORN.get(), 0.35F, 600)
-                .unlockedBy("has_unicorn", has(LOItems.UNICORN.get())).save(pFinishedRecipeConsumer, new ResourceLocation("dragnlivestock", "cooked_unicorn_campfire_cooking"));
+    // smoker (5s), furnace (10s) and campfire (30s)
+    private void cookEveryWay(Consumer<FinishedRecipe> out, String name, ItemLike raw, ItemLike cooked) {
+        String unlock = "has_" + name;
+        SimpleCookingRecipeBuilder.smoking(Ingredient.of(raw), RecipeCategory.MISC, cooked, 0.35F, 100)
+                .unlockedBy(unlock, has(raw))
+                .save(out, new ResourceLocation(LivestockOverhaul.MODID, "cooked_" + name + "_smoking"));
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(raw), RecipeCategory.MISC, cooked, 0.35F, 200)
+                .unlockedBy(unlock, has(raw))
+                .save(out, new ResourceLocation(LivestockOverhaul.MODID, "cooked_" + name + "_smelting"));
+        SimpleCookingRecipeBuilder.campfireCooking(Ingredient.of(raw), RecipeCategory.MISC, cooked, 0.35F, 600)
+                .unlockedBy(unlock, has(raw))
+                .save(out, new ResourceLocation(LivestockOverhaul.MODID, "cooked_" + name + "_campfire_cooking"));
+    }
 
-        SimpleCookingRecipeBuilder.smoking(Ingredient.of(LOItems.CAMEL.get()), RecipeCategory.MISC, LOItems.COOKED_CAMEL.get(), 0.35F, 100)
-                .unlockedBy("has_camel", has(LOItems.CAMEL.get())).save(pFinishedRecipeConsumer, new ResourceLocation("dragnlivestock", "cooked_camel_smoking"));
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(LOItems.CAMEL.get()), RecipeCategory.MISC, LOItems.COOKED_CAMEL.get(), 0.35F, 200)
-                .unlockedBy("has_camel", has(LOItems.CAMEL.get())).save(pFinishedRecipeConsumer, new ResourceLocation("dragnlivestock", "cooked_camel_smelting"));
-        SimpleCookingRecipeBuilder.campfireCooking(Ingredient.of(LOItems.CAMEL.get()), RecipeCategory.MISC, LOItems.COOKED_CAMEL.get(), 0.35F, 600)
-                .unlockedBy("has_camel", has(LOItems.CAMEL.get())).save(pFinishedRecipeConsumer, new ResourceLocation("dragnlivestock", "cooked_camel_campfire_cooking"));
+    // -- 16 color recipes --
 
-        SimpleCookingRecipeBuilder.smoking(Ingredient.of(LOItems.CHEVON.get()), RecipeCategory.MISC, LOItems.COOKED_CHEVON.get(), 0.35F, 100)
-                .unlockedBy("has_chevon", has(LOItems.CHEVON.get())).save(pFinishedRecipeConsumer, new ResourceLocation("dragnlivestock", "cooked_chevon_smoking"));
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(LOItems.CHEVON.get()), RecipeCategory.MISC, LOItems.COOKED_CHEVON.get(), 0.35F, 200)
-                .unlockedBy("has_chevon", has(LOItems.CHEVON.get())).save(pFinishedRecipeConsumer, new ResourceLocation("dragnlivestock", "cooked_chevon_smelting"));
-        SimpleCookingRecipeBuilder.campfireCooking(Ingredient.of(LOItems.CHEVON.get()), RecipeCategory.MISC, LOItems.COOKED_CHEVON.get(), 0.35F, 600)
-                .unlockedBy("has_chevon", has(LOItems.CHEVON.get())).save(pFinishedRecipeConsumer, new ResourceLocation("dragnlivestock", "cooked_chevon_campfire_cooking"));
-
-        SimpleCookingRecipeBuilder.smoking(Ingredient.of(LOItems.FROG.get()), RecipeCategory.MISC, LOItems.COOKED_FROG.get(), 0.35F, 100)
-                .unlockedBy("has_frog", has(LOItems.FROG.get())).save(pFinishedRecipeConsumer, new ResourceLocation("dragnlivestock", "cooked_frog_smoking"));
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(LOItems.FROG.get()), RecipeCategory.MISC, LOItems.COOKED_FROG.get(), 0.35F, 200)
-                .unlockedBy("has_frog", has(LOItems.FROG.get())).save(pFinishedRecipeConsumer, new ResourceLocation("dragnlivestock", "cooked_frog_smelting"));
-        SimpleCookingRecipeBuilder.campfireCooking(Ingredient.of(LOItems.FROG.get()), RecipeCategory.MISC, LOItems.COOKED_FROG.get(), 0.35F, 600)
-                .unlockedBy("has_frog", has(LOItems.FROG.get())).save(pFinishedRecipeConsumer, new ResourceLocation("dragnlivestock", "cooked_frog_campfire_cooking"));
-
-        SimpleCookingRecipeBuilder.smoking(Ingredient.of(LOItems.GRUB.get()), RecipeCategory.MISC, LOItems.COOKED_GRUB.get(), 0.35F, 100)
-                .unlockedBy("has_grub", has(LOItems.GRUB.get())).save(pFinishedRecipeConsumer, new ResourceLocation("dragnlivestock", "cooked_grub_smoking"));
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(LOItems.GRUB.get()), RecipeCategory.MISC, LOItems.COOKED_GRUB.get(), 0.35F, 200)
-                .unlockedBy("has_grub", has(LOItems.GRUB.get())).save(pFinishedRecipeConsumer, new ResourceLocation("dragnlivestock", "cooked_grub_smelting"));
-        SimpleCookingRecipeBuilder.campfireCooking(Ingredient.of(LOItems.GRUB.get()), RecipeCategory.MISC, LOItems.COOKED_GRUB.get(), 0.35F, 600)
-                .unlockedBy("has_grub", has(LOItems.GRUB.get())).save(pFinishedRecipeConsumer, new ResourceLocation("dragnlivestock", "cooked_grub_campfire_cooking"));
-
-        SimpleCookingRecipeBuilder.smoking(Ingredient.of(LOItems.CARIBOU.get()), RecipeCategory.MISC, LOItems.COOKED_CARIBOU.get(), 0.35F, 100)
-                .unlockedBy("has_caribou", has(LOItems.CARIBOU.get())).save(pFinishedRecipeConsumer, new ResourceLocation("dragnlivestock", "cooked_caribou_smoking"));
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(LOItems.CARIBOU.get()), RecipeCategory.MISC, LOItems.COOKED_CARIBOU.get(), 0.35F, 200)
-                .unlockedBy("has_caribou", has(LOItems.CARIBOU.get())).save(pFinishedRecipeConsumer, new ResourceLocation("dragnlivestock", "cooked_caribou_smelting"));
-        SimpleCookingRecipeBuilder.campfireCooking(Ingredient.of(LOItems.CARIBOU.get()), RecipeCategory.MISC, LOItems.COOKED_CARIBOU.get(), 0.35F, 600)
-                .unlockedBy("has_caribou", has(LOItems.CARIBOU.get())).save(pFinishedRecipeConsumer, new ResourceLocation("dragnlivestock", "cooked_caribou_campfire_cooking"));
-        }
-
-    public void buildDyeRecipes(Consumer<FinishedRecipe> pFinishedRecipeConsumer) {
-        ConditionalRecipe.builder()
-                .addCondition(new ModLoadedCondition("medievalembroidery"))
-                .addRecipe(
-                        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MECompatItems.LEATHER_RUMP_STRAPS.get())
-                                .define('A', Items.LEATHER)
-                                .define('B', LOTags.Items.CRAFTING_METAL_NUGGETS)
-                                .pattern("BAB")
-                                .pattern("A A")
-                                .pattern("A A")
-                                .unlockedBy("has_iron", has(LOTags.Items.CRAFTING_METAL_NUGGETS))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation("medievalembroidery", MECompatItems.LEATHER_RUMP_STRAPS.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new ModLoadedCondition("medievalembroidery"))
-                .addRecipe(
-                        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, MECompatItems.BLACK_RUMP_STRAPS.get())
-                                .requires(MECompatItems.LEATHER_RUMP_STRAPS.get())
-                                .requires(Items.BLACK_DYE)
-                                .unlockedBy("has_rump_straps", has(MECompatItems.LEATHER_RUMP_STRAPS.get()))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation("medievalembroidery", MECompatItems.BLACK_RUMP_STRAPS.get().toString()));
-
-        ConditionalRecipe.builder()
-                .addCondition(new ModLoadedCondition("medievalembroidery"))
-                .addRecipe(
-                        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, MECompatItems.WHITE_RUMP_STRAPS.get())
-                                .requires(MECompatItems.LEATHER_RUMP_STRAPS.get())
-                                .requires(Items.WHITE_DYE)
-                                .unlockedBy("has_rump_straps", has(MECompatItems.LEATHER_RUMP_STRAPS.get()))
-                                ::save).build
-                        (pFinishedRecipeConsumer, new ResourceLocation("medievalembroidery", MECompatItems.WHITE_RUMP_STRAPS.get().toString()));
-
-
+    private void colorRecipes(Consumer<FinishedRecipe> out) {
         for (DyeColor color : DyeColor.values()) {
-            Item woolItem = BuiltInRegistries.ITEM.get(new ResourceLocation("minecraft", color.getName() + "_wool"));
-            Item carpetItem = BuiltInRegistries.ITEM.get(new ResourceLocation("minecraft", color.getName() + "_carpet"));
-            Item woolStapleItem =  LOItems.WOOL_STAPLES.get(color).get();
-            Item woolDyeItem = LOItems.WOOL_DYE.get(color).get();
+            String name = color.getName();
+            Item wool = BuiltInRegistries.ITEM.get(new ResourceLocation("minecraft", name + "_wool"));
+            Item carpet = BuiltInRegistries.ITEM.get(new ResourceLocation("minecraft", name + "_carpet"));
+            Item staple = LOItems.WOOL_STAPLES.get(color).get();
+            Item woolDye = LOItems.WOOL_DYE.get(color).get();
+            Item dye = DyeItem.byColor(color);
 
+            // blankets
             ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.MODERN_BLANKETS.get(color).get())
-                    .define('A', carpetItem)
+                    .define('A', carpet)
                     .pattern("AAA")
                     .pattern("AA ")
-                    .unlockedBy("has_carpet", inventoryTrigger(ItemPredicate.Builder.item()
-                            .of(ItemTags.WOOL_CARPETS).build()))
-                    .save(pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, color.getName() + "_modern_blanket"));
+                    .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
+                    .save(out, lo(name + "_modern_blanket"));
 
             ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.RACING_BLANKETS.get(color).get())
-                    .define('A', carpetItem)
+                    .define('A', carpet)
                     .pattern("AAA")
                     .pattern("A  ")
-                    .unlockedBy("has_carpet", inventoryTrigger(ItemPredicate.Builder.item()
-                            .of(ItemTags.WOOL_CARPETS).build()))
-                    .save(pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, color.getName() + "_racing_blanket"));
+                    .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
+                    .save(out, lo(name + "_racing_blanket"));
 
             ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.WESTERN_BLANKETS.get(color).get())
-                    .define('A', carpetItem)
+                    .define('A', carpet)
                     .pattern("AAA")
                     .pattern("AAA")
-                    .unlockedBy("has_carpet", inventoryTrigger(ItemPredicate.Builder.item()
-                            .of(ItemTags.WOOL_CARPETS).build()))
-                    .save(pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, color.getName() + "_western_blanket"));
+                    .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
+                    .save(out, lo(name + "_western_blanket"));
 
             ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.MEDIEVAL_BLANKETS.get(color).get())
-                    .define('A', carpetItem)
+                    .define('A', carpet)
                     .define('B', LOTags.Items.GOLD_METAL_NUGGETS)
                     .pattern("AAA")
                     .pattern("BAB")
-                    .unlockedBy("has_carpet", inventoryTrigger(ItemPredicate.Builder.item()
-                            .of(ItemTags.WOOL_CARPETS).build()))
-                    .save(pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, color.getName() + "_medieval_blanket"));
+                    .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
+                    .save(out, lo(name + "_medieval_blanket"));
 
-            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, woolItem, 8)
-                    .define('A', woolDyeItem)
+            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.GRUB_SWEATERS.get(color).get())
+                    .define('B', carpet)
+                    .pattern("BB")
+                    .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))
+                    .save(out, lo(name + "_grub_sweater"));
+
+            // wool and staples
+            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, wool, 8)
+                    .define('A', woolDye)
                     .define('B', ItemTags.WOOL)
                     .pattern("BBB")
                     .pattern("BAB")
                     .pattern("BBB")
-                    .unlockedBy("has_wool", inventoryTrigger(ItemPredicate.Builder.item()
-                            .of(ItemTags.WOOL).build()))
-                    .save(pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, color.getName() + "_wool_from_wool_dye_8"));
+                    .unlockedBy("has_wool", has(ItemTags.WOOL))
+                    .save(out, lo(name + "_wool_from_wool_dye_8"));
 
-            ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, woolItem, 2)
-                    .requires(woolStapleItem)
+            ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, wool, 2)
+                    .requires(staple)
                     .requires(LOItems.SPINDLE.get())
-                    .unlockedBy("has_staple", inventoryTrigger(ItemPredicate.Builder.item()
-                            .of(LOTags.Items.WOOL_STAPLES)
-                            .build()))
-                    .save(pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID,color.getName() + "_wool_from_staple"));
+                    .unlockedBy("has_staple", has(LOTags.Items.WOOL_STAPLES))
+                    .save(out, lo(name + "_wool_from_staple"));
 
-            ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.WOOL_STAPLES.get(color).get())
+            ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, staple)
                     .requires(LOTags.Items.WOOL_STAPLES)
-                    .requires(woolDyeItem)
-                    .unlockedBy("has_staple", inventoryTrigger(ItemPredicate.Builder.item()
-                            .of(LOTags.Items.WOOL_STAPLES)
-                            .build()))
-                    .save(pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, color.getName() + "_wool_staple"));
+                    .requires(woolDye)
+                    .unlockedBy("has_staple", has(LOTags.Items.WOOL_STAPLES))
+                    .save(out, lo(name + "_wool_staple"));
 
-            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.WOOL_STAPLES.get(color).get(), 8)
-                    .define('A', woolDyeItem)
+            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, staple, 8)
+                    .define('A', woolDye)
                     .define('B', LOTags.Items.WOOL_STAPLES)
                     .pattern("BBB")
                     .pattern("BAB")
                     .pattern("BBB")
-                    .unlockedBy("has_staple", inventoryTrigger(ItemPredicate.Builder.item()
-                            .of(LOTags.Items.WOOL_STAPLES).build()))
-                    .save(pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, color.getName() + "_wool_staple_8"));
+                    .unlockedBy("has_staple", has(LOTags.Items.WOOL_STAPLES))
+                    .save(out, lo(name + "_wool_staple_8"));
 
-            ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.WOOL_DYE.get(color).get(), 8)
-                    .requires(DyeItem.byColor(color))
-                    .requires(DyeItem.byColor(color))
-                    .unlockedBy("has_dye", inventoryTrigger(ItemPredicate.Builder.item()
-                            .of(Tags.Items.DYES)
-                            .build()))
-                    .save(pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, color.getName() + "_wool_dye"));
+            ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, woolDye, 8)
+                    .requires(dye, 2)
+                    .unlockedBy("has_dye", has(Tags.Items.DYES))
+                    .save(out, lo(name + "_wool_dye"));
 
             ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, LOItems.BRAND_TAGS.get(color).get(), 12)
                     .requires(LOTags.Items.STRING)
                     .requires(Items.PAPER)
-                    .requires(DyeItem.byColor(color))
-                    .unlockedBy("has_paper", inventoryTrigger(ItemPredicate.Builder.item()
-                            .of(Items.PAPER)
-                            .build()))
-                    .save(pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, color.getName() + "_brand_tag"));
+                    .requires(dye)
+                    .unlockedBy("has_paper", has(Items.PAPER))
+                    .save(out, lo(name + "_brand_tag"));
 
-            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.GRUB_SWEATERS.get(color).get())
-                    .define('B', carpetItem)
-                    .pattern("BB")
-                    .unlockedBy("has_carpet", inventoryTrigger(ItemPredicate.Builder.item()
-                            .of(ItemTags.WOOL_CARPETS).build()))
-                    .save(pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, color.getName() + "_grub_sweater"));
+            // accented saddles
+            accentedSaddle(out, LOItems.ACCENTED_SADDLES.get(color).get(), Items.SADDLE, wool, name + "_accented_saddle");
+            accentedSaddle(out, LOItems.ACCENTED_LIGHT_SADDLES.get(color).get(), LOItems.LIGHT_SADDLE.get(), wool, name + "_accented_light_saddle");
+            accentedSaddle(out, LOItems.ACCENTED_HEAVY_SADDLES.get(color).get(), LOItems.HEAVY_SADDLE.get(), wool, name + "_accented_heavy_saddle");
 
-            ConditionalRecipe.builder()
-                    .addCondition(new LOMAConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "mount_additions_config_condition")))
-                    .addRecipe(
-                            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.ACCENTED_SADDLES.get(color).get())
-                                    .define('A', Items.SADDLE)
-                                    .define('B', woolItem)
-                                    .pattern("AB")
-                                    .unlockedBy("has_wool", inventoryTrigger(ItemPredicate.Builder.item()
-                                            .of(ItemTags.WOOL).build()))
-                                    ::save).build
-                            (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, color.getName() + "_accented_saddle"));
+            // Medieval Embroidery caparisons
+            solidCaparisons(out, color, carpet);
 
-            ConditionalRecipe.builder()
-                    .addCondition(new LOMAConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "mount_additions_config_condition")))
-                    .addRecipe(
-                            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.ACCENTED_LIGHT_SADDLES.get(color).get())
-                                    .define('A', LOItems.LIGHT_SADDLE.get())
-                                    .define('B', woolItem)
-                                    .pattern("AB")
-                                    .unlockedBy("has_wool", inventoryTrigger(ItemPredicate.Builder.item()
-                                            .of(ItemTags.WOOL).build()))
-                                    ::save).build
-                            (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, color.getName() + "_accented_light_saddle"));
+            // black saddles and black checkered caparisons have no black-on-black version
+            if (color != DyeColor.BLACK) {
+                accentedSaddle(out, LOItems.ACCENTED_BLACK_SADDLES.get(color).get(), LOItems.BLACK_SADDLE.get(), wool, name + "_accented_black_saddle");
+                accentedSaddle(out, LOItems.ACCENTED_BLACK_LIGHT_SADDLES.get(color).get(), LOItems.BLACK_LIGHT_SADDLE.get(), wool, name + "_accented_black_light_saddle");
+                accentedSaddle(out, LOItems.ACCENTED_BLACK_HEAVY_SADDLES.get(color).get(), LOItems.BLACK_HEAVY_SADDLE.get(), wool, name + "_accented_black_heavy_saddle");
+                checkerCaparisons(out, color, carpet, Items.BLACK_CARPET, "black_",
+                        MECompatItems.BLACK_CHECKER_CAPARISON_CAPES.get(color).get(),
+                        MECompatItems.BLACK_CHECKER_CAPARISON_FULLS.get(color).get(),
+                        MECompatItems.BLACK_CHECKER_CAPARISON_HALFS.get(color).get(),
+                        MECompatItems.BLACK_CHECKER_CAPARISON_SHOULDERS.get(color).get());
+            }
 
-            ConditionalRecipe.builder()
-                    .addCondition(new LOMAConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "mount_additions_config_condition")))
-                    .addRecipe(
-                            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.ACCENTED_HEAVY_SADDLES.get(color).get())
-                                    .define('A', LOItems.HEAVY_SADDLE.get())
-                                    .define('B', woolItem)
-                                    .pattern("AB")
-                                    .unlockedBy("has_wool", inventoryTrigger(ItemPredicate.Builder.item()
-                                            .of(ItemTags.WOOL).build()))
-                                    ::save).build
-                            (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, color.getName() + "_accented_heavy_saddle"));
-
-
-            ConditionalRecipe.builder()
-                    .addCondition(new ModLoadedCondition("medievalembroidery"))
-                    .addRecipe(
-                            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MECompatItems.SOLID_CAPARISON_CAPES.get(color).get())
-                                    .define('A', carpetItem)
-                                    .define('B', LOTags.Items.GOLD_METAL_NUGGETS)
-                                    .pattern("AA")
-                                    .pattern("BA")
-                                    .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))::save).build
-                    (pFinishedRecipeConsumer, new ResourceLocation("medievalembroidery", color.getName() + "_caparison_cape"));
-
-            ConditionalRecipe.builder()
-                    .addCondition(new ModLoadedCondition("medievalembroidery"))
-                    .addRecipe(
-                            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MECompatItems.SOLID_CAPARISON_FULLS.get(color).get())
-                                    .define('A', carpetItem)
-                                    .define('B', LOTags.Items.GOLD_METAL_NUGGETS)
-                                    .pattern("  A")
-                                    .pattern("AAA")
-                                    .pattern("BAB")
-                                    .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))::save).build
-                            (pFinishedRecipeConsumer, new ResourceLocation("medievalembroidery", color.getName() + "_caparison_full"));
-
-            ConditionalRecipe.builder()
-                    .addCondition(new ModLoadedCondition("medievalembroidery"))
-                    .addRecipe(
-                            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MECompatItems.SOLID_CAPARISON_HALFS.get(color).get())
-                                    .define('A', carpetItem)
-                                    .define('B', LOTags.Items.GOLD_METAL_NUGGETS)
-                                    .pattern("AA ")
-                                    .pattern("BAB")
-                                    .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))::save).build
-                            (pFinishedRecipeConsumer, new ResourceLocation("medievalembroidery", color.getName() + "_caparison_half"));
-
-            ConditionalRecipe.builder()
-                    .addCondition(new ModLoadedCondition("medievalembroidery"))
-                    .addRecipe(
-                            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MECompatItems.SOLID_CAPARISON_SHOULDERS.get(color).get())
-                                    .define('A', carpetItem)
-                                    .define('B', LOTags.Items.GOLD_METAL_NUGGETS)
-                                    .pattern(" A")
-                                    .pattern("AA")
-                                    .pattern("AB")
-                                    .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))::save).build
-                            (pFinishedRecipeConsumer, new ResourceLocation("medievalembroidery", color.getName() + "_caparison_shoulder"));
+            // the same for white
+            if (color != DyeColor.WHITE) {
+                accentedSaddle(out, LOItems.ACCENTED_WHITE_SADDLES.get(color).get(), LOItems.WHITE_SADDLE.get(), wool, name + "_accented_white_saddle");
+                accentedSaddle(out, LOItems.ACCENTED_WHITE_LIGHT_SADDLES.get(color).get(), LOItems.WHITE_LIGHT_SADDLE.get(), wool, name + "_accented_white_light_saddle");
+                accentedSaddle(out, LOItems.ACCENTED_WHITE_HEAVY_SADDLES.get(color).get(), LOItems.WHITE_HEAVY_SADDLE.get(), wool, name + "_accented_white_heavy_saddle");
+                checkerCaparisons(out, color, carpet, Items.WHITE_CARPET, "white_",
+                        MECompatItems.WHITE_CHECKER_CAPARISON_CAPES.get(color).get(),
+                        MECompatItems.WHITE_CHECKER_CAPARISON_FULLS.get(color).get(),
+                        MECompatItems.WHITE_CHECKER_CAPARISON_HALFS.get(color).get(),
+                        MECompatItems.WHITE_CHECKER_CAPARISON_SHOULDERS.get(color).get());
+            }
         }
+    }
 
-        for (DyeColor color : DyeColor.values()) {
-            Item woolItem = BuiltInRegistries.ITEM.get(new ResourceLocation("minecraft", color.getName() + "_wool"));
-            Item carpetItem = BuiltInRegistries.ITEM.get(new ResourceLocation("minecraft", color.getName() + "_carpet"));
-            if (color == DyeColor.BLACK)
-                continue;
+    private void accentedSaddle(Consumer<FinishedRecipe> out, ItemLike result, ItemLike saddle, ItemLike wool, String id) {
+        conditional(out, mountAdditionsOn(), lo(id),
+                ShapedRecipeBuilder.shaped(RecipeCategory.MISC, result)
+                        .define('A', saddle)
+                        .define('B', wool)
+                        .pattern("AB")
+                        .unlockedBy("has_wool", has(ItemTags.WOOL)));
+    }
 
-            ConditionalRecipe.builder()
-                    .addCondition(new LOMAConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "mount_additions_config_condition")))
-                    .addRecipe(
-                            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.ACCENTED_BLACK_SADDLES.get(color).get())
-                                    .define('A', LOItems.BLACK_SADDLE.get())
-                                    .define('B', woolItem)
-                                    .pattern("AB")
-                                    .unlockedBy("has_wool", inventoryTrigger(ItemPredicate.Builder.item()
-                                            .of(ItemTags.WOOL).build()))
-                                    ::save).build
-                            (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, color.getName() + "_accented_black_saddle"));
+    private void solidCaparisons(Consumer<FinishedRecipe> out, DyeColor color, ItemLike carpet) {
+        String name = color.getName();
+        caparison(out, MECompatItems.SOLID_CAPARISON_CAPES.get(color).get(), carpet, null,
+                name + "_caparison_cape", "AA", "BA");
+        caparison(out, MECompatItems.SOLID_CAPARISON_FULLS.get(color).get(), carpet, null,
+                name + "_caparison_full", "  A", "AAA", "BAB");
+        caparison(out, MECompatItems.SOLID_CAPARISON_HALFS.get(color).get(), carpet, null,
+                name + "_caparison_half", "AA ", "BAB");
+        caparison(out, MECompatItems.SOLID_CAPARISON_SHOULDERS.get(color).get(), carpet, null,
+                name + "_caparison_shoulder", " A", "AA", "AB");
+    }
 
-            ConditionalRecipe.builder()
-                    .addCondition(new LOMAConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "mount_additions_config_condition")))
-                    .addRecipe(
-                            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.ACCENTED_BLACK_LIGHT_SADDLES.get(color).get())
-                                    .define('A', LOItems.BLACK_LIGHT_SADDLE.get())
-                                    .define('B', woolItem)
-                                    .pattern("AB")
-                                    .unlockedBy("has_wool", inventoryTrigger(ItemPredicate.Builder.item()
-                                            .of(ItemTags.WOOL).build()))
-                                    ::save).build
-                            (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, color.getName() + "_accented_black_light_saddle"));
+    private void checkerCaparisons(Consumer<FinishedRecipe> out, DyeColor color, ItemLike carpet, ItemLike checker, String prefix,
+                                   ItemLike cape, ItemLike full, ItemLike half, ItemLike shoulder) {
+        String name = prefix + color.getName();
+        caparison(out, cape, carpet, checker, name + "_caparison_cape", "CA", "BA");
+        caparison(out, full, carpet, checker, name + "_caparison_full", "  C", "ACA", "BAB");
+        caparison(out, half, carpet, checker, name + "_caparison_half", "AC ", "BAB");
+        caparison(out, shoulder, carpet, checker, name + "_caparison_shoulder", " C", "CA", "AB");
+    }
 
-            ConditionalRecipe.builder()
-                    .addCondition(new LOMAConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "mount_additions_config_condition")))
-                    .addRecipe(
-                            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.ACCENTED_BLACK_HEAVY_SADDLES.get(color).get())
-                                    .define('A', LOItems.BLACK_HEAVY_SADDLE.get())
-                                    .define('B', woolItem)
-                                    .pattern("AB")
-                                    .unlockedBy("has_wool", inventoryTrigger(ItemPredicate.Builder.item()
-                                            .of(ItemTags.WOOL).build()))
-                                    ::save).build
-                            (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, color.getName() + "_accented_black_heavy_saddle"));
+    // A = the color's carpet, B = gold nuggets, C = the checker carpet (if any)
+    private void caparison(Consumer<FinishedRecipe> out, ItemLike result, ItemLike carpet, ItemLike checker, String id, String... pattern) {
+        ShapedRecipeBuilder builder = ShapedRecipeBuilder.shaped(RecipeCategory.MISC, result)
+                .define('A', carpet)
+                .define('B', LOTags.Items.GOLD_METAL_NUGGETS);
+        if (checker != null) builder.define('C', checker);
+        for (String row : pattern) builder.pattern(row);
+        conditional(out, embroideryLoaded(), new ResourceLocation(ME, id),
+                builder.unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS)));
+    }
 
+    // -- Medieval Embroidery compat --
+    // used when ME is loaded
 
-            ConditionalRecipe.builder()
-                    .addCondition(new ModLoadedCondition("medievalembroidery"))
-                    .addRecipe(
-                            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MECompatItems.BLACK_CHECKER_CAPARISON_CAPES.get(color).get())
-                                    .define('A', carpetItem)
-                                    .define('B', LOTags.Items.GOLD_METAL_NUGGETS)
-                                    .define('C', Items.BLACK_CARPET)
-                                    .pattern("CA")
-                                    .pattern("BA")
-                                    .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))::save).build
-                            (pFinishedRecipeConsumer, new ResourceLocation("medievalembroidery", "black_" + color.getName() + "_caparison_cape"));
+    private void medievalEmbroidery(Consumer<FinishedRecipe> out) {
+        conditional(out, embroideryLoaded(),
+                ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MECompatItems.LEATHER_RUMP_STRAPS.get())
+                        .define('A', Items.LEATHER)
+                        .define('B', LOTags.Items.CRAFTING_METAL_NUGGETS)
+                        .pattern("BAB")
+                        .pattern("A A")
+                        .pattern("A A")
+                        .unlockedBy("has_iron", has(LOTags.Items.CRAFTING_METAL_NUGGETS)));
 
-            ConditionalRecipe.builder()
-                    .addCondition(new ModLoadedCondition("medievalembroidery"))
-                    .addRecipe(
-                            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MECompatItems.BLACK_CHECKER_CAPARISON_FULLS.get(color).get())
-                                    .define('A', carpetItem)
-                                    .define('B', LOTags.Items.GOLD_METAL_NUGGETS)
-                                    .define('C', Items.BLACK_CARPET)
-                                    .pattern("  C")
-                                    .pattern("ACA")
-                                    .pattern("BAB")
-                                    .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))::save).build
-                            (pFinishedRecipeConsumer, new ResourceLocation("medievalembroidery", "black_" + color.getName() + "_caparison_full"));
+        dyedRumpStraps(out, MECompatItems.BLACK_RUMP_STRAPS.get(), Items.BLACK_DYE);
+        dyedRumpStraps(out, MECompatItems.WHITE_RUMP_STRAPS.get(), Items.WHITE_DYE);
+    }
 
-            ConditionalRecipe.builder()
-                    .addCondition(new ModLoadedCondition("medievalembroidery"))
-                    .addRecipe(
-                            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MECompatItems.BLACK_CHECKER_CAPARISON_HALFS.get(color).get())
-                                    .define('A', carpetItem)
-                                    .define('B', LOTags.Items.GOLD_METAL_NUGGETS)
-                                    .define('C', Items.BLACK_CARPET)
-                                    .pattern("AC ")
-                                    .pattern("BAB")
-                                    .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))::save).build
-                            (pFinishedRecipeConsumer, new ResourceLocation("medievalembroidery", "black_" + color.getName() + "_caparison_half"));
+    private void dyedRumpStraps(Consumer<FinishedRecipe> out, ItemLike result, ItemLike dye) {
+        conditional(out, embroideryLoaded(),
+                ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, result)
+                        .requires(MECompatItems.LEATHER_RUMP_STRAPS.get())
+                        .requires(dye)
+                        .unlockedBy("has_rump_straps", has(MECompatItems.LEATHER_RUMP_STRAPS.get())));
+    }
 
-            ConditionalRecipe.builder()
-                    .addCondition(new ModLoadedCondition("medievalembroidery"))
-                    .addRecipe(
-                            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MECompatItems.BLACK_CHECKER_CAPARISON_SHOULDERS.get(color).get())
-                                    .define('A', carpetItem)
-                                    .define('B', LOTags.Items.GOLD_METAL_NUGGETS)
-                                    .define('C', Items.BLACK_CARPET)
-                                    .pattern(" C")
-                                    .pattern("CA")
-                                    .pattern("AB")
-                                    .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))::save).build
-                            (pFinishedRecipeConsumer, new ResourceLocation("medievalembroidery", "black_" + color.getName() + "_caparison_shoulder"));
+    // -- util --
+
+    // recipe loading conditions
+    private static ICondition holidayOn() {
+        return new HolidayConfigCondition(lo("holiday_config_condition"));
+    }
+
+    private static ICondition blanketsOn() {
+        return new BlanketConfigCondition(lo("blanket_config_condition"));
+    }
+
+    private static ICondition mountAdditionsOn() {
+        return new LOMAConfigCondition(lo("mount_additions_config_condition"));
+    }
+
+    private static ICondition embroideryLoaded() {
+        return new ModLoadedCondition(ME);
+    }
+
+    // conditional recipe loader
+    private static void conditional(Consumer<FinishedRecipe> out, ICondition condition, RecipeBuilder recipe) {
+        conditional(out, condition, BuiltInRegistries.ITEM.getKey(recipe.getResult()), recipe);
+    }
+
+    private static void conditional(Consumer<FinishedRecipe> out, ICondition condition, ResourceLocation id, RecipeBuilder recipe) {
+        ConditionalRecipe.builder()
+                .addCondition(condition)
+                .addRecipe(recipe::save)
+                .build(out, id);
+    }
+
+    private static ResourceLocation lo(String path) {
+        return new ResourceLocation(LivestockOverhaul.MODID, path);
+    }
+
+    // typo-catcher 9000
+    private static Item item(String name) {
+        Item item = BuiltInRegistries.ITEM.get(lo(name));
+        if (item == Items.AIR) {
+            throw new IllegalStateException("No item called " + lo(name));
         }
+        return item;
+    }
 
-        for (DyeColor color : DyeColor.values()) {
-            Item woolItem = BuiltInRegistries.ITEM.get(new ResourceLocation("minecraft", color.getName() + "_wool"));
-            Item carpetItem = BuiltInRegistries.ITEM.get(new ResourceLocation("minecraft", color.getName() + "_carpet"));
-            if (color == DyeColor.WHITE)
-                continue;
-            ConditionalRecipe.builder()
-                    .addCondition(new LOMAConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "mount_additions_config_condition")))
-                    .addRecipe(
-                            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.ACCENTED_WHITE_SADDLES.get(color).get())
-                                    .define('A', LOItems.WHITE_SADDLE.get())
-                                    .define('B', woolItem)
-                                    .pattern("AB")
-                                    .unlockedBy("has_wool", inventoryTrigger(ItemPredicate.Builder.item()
-                                            .of(ItemTags.WOOL).build()))
-                                    ::save).build
-                            (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, color.getName() + "_accented_white_saddle"));
-
-            ConditionalRecipe.builder()
-                    .addCondition(new LOMAConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "mount_additions_config_condition")))
-                    .addRecipe(
-                            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.ACCENTED_WHITE_LIGHT_SADDLES.get(color).get())
-                                    .define('A', LOItems.WHITE_LIGHT_SADDLE.get())
-                                    .define('B', woolItem)
-                                    .pattern("AB")
-                                    .unlockedBy("has_wool", inventoryTrigger(ItemPredicate.Builder.item()
-                                            .of(ItemTags.WOOL).build()))
-                                    ::save).build
-                            (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, color.getName() + "_accented_white_light_saddle"));
-
-            ConditionalRecipe.builder()
-                    .addCondition(new LOMAConfigCondition(new ResourceLocation(LivestockOverhaul.MODID, "mount_additions_config_condition")))
-                    .addRecipe(
-                            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, LOItems.ACCENTED_WHITE_HEAVY_SADDLES.get(color).get())
-                                    .define('A', LOItems.WHITE_HEAVY_SADDLE.get())
-                                    .define('B', woolItem)
-                                    .pattern("AB")
-                                    .unlockedBy("has_wool", inventoryTrigger(ItemPredicate.Builder.item()
-                                            .of(ItemTags.WOOL).build()))
-                                    ::save).build
-                            (pFinishedRecipeConsumer, new ResourceLocation(LivestockOverhaul.MODID, color.getName() + "_accented_white_heavy_saddle"));
-
-
-            ConditionalRecipe.builder()
-                    .addCondition(new ModLoadedCondition("medievalembroidery"))
-                    .addRecipe(
-                            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MECompatItems.WHITE_CHECKER_CAPARISON_CAPES.get(color).get())
-                                    .define('A', carpetItem)
-                                    .define('B', LOTags.Items.GOLD_METAL_NUGGETS)
-                                    .define('C', Items.WHITE_CARPET)
-                                    .pattern("CA")
-                                    .pattern("BA")
-                                    .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))::save).build
-                            (pFinishedRecipeConsumer, new ResourceLocation("medievalembroidery", "white_" + color.getName() + "_caparison_cape"));
-
-            ConditionalRecipe.builder()
-                    .addCondition(new ModLoadedCondition("medievalembroidery"))
-                    .addRecipe(
-                            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MECompatItems.WHITE_CHECKER_CAPARISON_FULLS.get(color).get())
-                                    .define('A', carpetItem)
-                                    .define('B', LOTags.Items.GOLD_METAL_NUGGETS)
-                                    .define('C', Items.WHITE_CARPET)
-                                    .pattern("  C")
-                                    .pattern("ACA")
-                                    .pattern("BAB")
-                                    .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))::save).build
-                            (pFinishedRecipeConsumer, new ResourceLocation("medievalembroidery", "white_" + color.getName() + "_caparison_full"));
-
-            ConditionalRecipe.builder()
-                    .addCondition(new ModLoadedCondition("medievalembroidery"))
-                    .addRecipe(
-                            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MECompatItems.WHITE_CHECKER_CAPARISON_HALFS.get(color).get())
-                                    .define('A', carpetItem)
-                                    .define('B', LOTags.Items.GOLD_METAL_NUGGETS)
-                                    .define('C', Items.WHITE_CARPET)
-                                    .pattern("AC ")
-                                    .pattern("BAB")
-                                    .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))::save).build
-                            (pFinishedRecipeConsumer, new ResourceLocation("medievalembroidery", "white_" + color.getName() + "_caparison_half"));
-
-            ConditionalRecipe.builder()
-                    .addCondition(new ModLoadedCondition("medievalembroidery"))
-                    .addRecipe(
-                            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MECompatItems.WHITE_CHECKER_CAPARISON_SHOULDERS.get(color).get())
-                                    .define('A', carpetItem)
-                                    .define('B', LOTags.Items.GOLD_METAL_NUGGETS)
-                                    .define('C', Items.WHITE_CARPET)
-                                    .pattern(" C")
-                                    .pattern("CA")
-                                    .pattern("AB")
-                                    .unlockedBy("has_carpet", has(ItemTags.WOOL_CARPETS))::save).build
-                            (pFinishedRecipeConsumer, new ResourceLocation("medievalembroidery", "white_" + color.getName() + "_caparison_shoulder"));
-
+    // item or tag as crafting ingredient
+    @SuppressWarnings("unchecked")
+    private static Ingredient ingredient(Object itemOrTag) {
+        if (itemOrTag instanceof TagKey<?> tag) {
+            return Ingredient.of((TagKey<Item>) tag);
         }
+        return Ingredient.of((ItemLike) itemOrTag);
     }
 }
