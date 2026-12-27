@@ -35,9 +35,9 @@ import java.util.List;
 // Horses and unicorns add their own extras (caparisons in the decor slot, hair flowers, brands) by overriding the hooks below.
 //
 // Modders adding tack: textures are found from the item's registry name, so name your texture the same as your item.
-//  - saddles (SaddleItem): textures/entity/horse/tack/<item>.png (also add it to the dragnlivestock:saddle tag)
+//  - saddles (SaddleItem):          textures/entity/horse/tack/<item>.png        (also add it to the dragnlivestock:saddle tag)
 //  - armor (HorseArmorItem or LightHorseArmorItem): textures/entity/horse/armor/<item>.png
-//  - caparisons and rump straps: medievalembroidery:textures/entity/horse/caparison/<item>.png
+//  - caparisons and rump straps:    medievalembroidery:textures/entity/horse/caparison/<item>.png
 //  - special blankets (BlanketItem): textures/entity/horse/carpet/special/<item>.png (also add it to dragnlivestock:special_blankets)
 //    Under armor, only the first word of the name is used: american_western_blanket -> armor/carpet/special/american_armor_blanket.png
 
@@ -67,7 +67,7 @@ public class EquineTackLayer<T extends AbstractOMount & GeoEntity> extends GeoRe
         ItemStack saddle = animatable.getSaddleItem();
         ItemStack decor = animatable.getDecorItem();
         ItemStack armor = ((List<ItemStack>) animatable.getArmorSlots()).get(2);
-        if (saddle.isEmpty() && armor.isEmpty() && decor.isEmpty()) return;
+        if (saddle.isEmpty() && armor.isEmpty() && decor.isEmpty() && !hasExtras(animatable)) return;
 
         // saddle
         if (saddle.getItem() instanceof SaddleItem saddleItem && !animatable.isWearingHarness()) {
@@ -185,11 +185,14 @@ public class EquineTackLayer<T extends AbstractOMount & GeoEntity> extends GeoRe
         if (armorItem == LOItems.RIOT_HORSE_ARMOR.get() || animatable.isWearingHarness()) return null;
 
         String color = blanketColor(decor);
-        boolean coloredBlanket = decorItem instanceof BlanketItem || decor.is(LOTags.Items.CARPET_BLANKETS);
+        // special (themed) blankets have no single color, so they keep their own pattern, even under leather
+        boolean special = decor.is(LOTags.Items.SPECIAL_BLANKETS);
+        boolean coloredBlanket = (decorItem instanceof BlanketItem || decor.is(LOTags.Items.CARPET_BLANKETS)) && !special;
 
-        if (armorItem == Items.LEATHER_HORSE_ARMOR) {
+        if (armorItem == Items.LEATHER_HORSE_ARMOR && !special) {
+            // leather armor takes the blanket's color
             return coloredBlanket ? lo(HORSE + "armor/leather/" + color + ".png") : null;
-        } else if (armorItem == LOItems.MINIMAL_LEATHER_HORSE_ARMOR.get()) {
+        } else if (armorItem == LOItems.MINIMAL_LEATHER_HORSE_ARMOR.get() && !special) {
             return coloredBlanket ? lo(HORSE + "armor/leather/" + color + "_minimal.png") : null;
         } else if (decor.is(LOTags.Items.CARPET_BLANKETS) || decor.is(LOTags.Items.MEDIEVAL_BLANKETS) || decor.is(LOTags.Items.MODERN_BLANKETS)
                 || decor.is(LOTags.Items.RACING_BLANKETS) || decor.is(LOTags.Items.WESTERN_BLANKETS)) {

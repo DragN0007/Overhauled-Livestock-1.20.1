@@ -1,5 +1,6 @@
 package com.dragn0007.dragnlivestock.entities.cow.mooshroom;
 
+import com.dragn0007.dragnlivestock.entities.cow.OCowTackLayer;
 import com.dragn0007.dragnlivestock.util.LOUtils;
 import com.dragn0007.dragnlivestock.util.LivestockOverhaulClientConfig;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -20,7 +21,7 @@ public class OMooshroomRender extends GeoEntityRenderer<OMooshroom> {
         super(renderManager, new OMooshroomModel());
         this.addRenderLayer(new OMooshroomBodyLayer(this));
         this.addRenderLayer(new OMooshroomMushroomLayer(this));
-        this.addRenderLayer(new OMooshroomTackLayer(this));
+        this.addRenderLayer(new OCowTackLayer<>(this));
     }
 
     @Override
