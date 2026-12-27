@@ -21,7 +21,7 @@ public class HoldShiftTooltip implements IEntityComponentProvider {
         if (entityAccessor.showDetails()) return;
 
         KeyMapping key = getDetailsKey();
-        if (key != null && key.isUnbound() || !LivestockOverhaulClientConfig.REQUIRE_INFO_KEY.get()) return;
+        if (key != null && key.isUnbound()) return;
 
         Component keyName = key != null ? key.getTranslatedKeyMessage() : Component.literal("Shift");
         tooltip.add(Component.translatable("tooltip.dragnlivestock.shift.tooltip", keyName));
