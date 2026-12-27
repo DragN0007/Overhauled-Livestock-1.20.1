@@ -20,7 +20,7 @@ public class OMuleRender extends GeoEntityRenderer<OMule> {
     public OMuleRender(EntityRendererProvider.Context renderManager) {
         super(renderManager, new OMuleModel());
         this.addRenderLayer(new OMuleBodyLayer(this));
-        this.addRenderLayer(new EquineTackLayer<>(this));
+        this.addRenderLayer(new EquineTackLayer<>(this).withHairFlowers());
     }
 
     @Override

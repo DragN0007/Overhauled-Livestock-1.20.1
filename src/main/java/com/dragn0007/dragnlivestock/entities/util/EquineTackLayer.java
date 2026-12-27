@@ -30,12 +30,31 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 import java.util.List;
 
+// Draws saddles, armor and blankets on horses, unicorns, donkeys, mules and caribou.
+// They all use the horse tack textures (textures/entity/horse/...).
+// Horses and unicorns add their own extras (caparisons in the decor slot, hair flowers, brands) by overriding the hooks below.
+//
+// Modders adding tack: textures are found from the item's registry name, so name your texture the same as your item.
+//  - saddles (SaddleItem): textures/entity/horse/tack/<item>.png (also add it to the dragnlivestock:saddle tag)
+//  - armor (HorseArmorItem or LightHorseArmorItem): textures/entity/horse/armor/<item>.png
+//  - caparisons and rump straps: medievalembroidery:textures/entity/horse/caparison/<item>.png
+//  - special blankets (BlanketItem): textures/entity/horse/carpet/special/<item>.png (also add it to dragnlivestock:special_blankets)
+//    Under armor, only the first word of the name is used: american_western_blanket -> armor/carpet/special/american_armor_blanket.png
+
 @OnlyIn(Dist.CLIENT)
 public class EquineTackLayer<T extends AbstractOMount & GeoEntity> extends GeoRenderLayer<T> {
-    private static final String HORSE = "textures/entity/horse/";
+    protected static final String HORSE = "textures/entity/horse/";
+
+    private boolean hairFlowers = false;
 
     public EquineTackLayer(GeoRenderer<T> renderer) {
         super(renderer);
+    }
+
+    // draw hair flowers on top
+    public EquineTackLayer<T> withHairFlowers() {
+        this.hairFlowers = true;
+        return this;
     }
 
     @Override
@@ -55,6 +74,11 @@ public class EquineTackLayer<T extends AbstractOMount & GeoEntity> extends GeoRe
             draw(lo(HORSE + "tack/" + saddleItem + ".png"), poseStack, animatable, bufferSource, partialTick, packedLight);
         }
 
+        // caparisons / rump straps (decor slot)
+        if (drawsCaparisonsInDecorSlot() && (decor.getItem() instanceof CaparisonItem || decor.getItem() instanceof RumpStrapItem)) {
+            draw(new ResourceLocation("medievalembroidery", HORSE + "caparison/" + decor.getItem() + ".png"), poseStack, animatable, bufferSource, partialTick, packedLight);
+        }
+
         // armor
         if (!armor.isEmpty()) {
             ResourceLocation armorTexture = armorTexture(armor);
@@ -71,7 +95,46 @@ public class EquineTackLayer<T extends AbstractOMount & GeoEntity> extends GeoRe
                 draw(blanketTexture, poseStack, animatable, bufferSource, partialTick, packedLight);
             }
         }
+
+        drawExtras(poseStack, animatable, bufferSource, partialTick, packedLight);
     }
+
+    // -- horse/unicorn specific hooks --
+
+    // true if this animal can have something drawn even with no saddle, armor or decor
+    protected boolean hasExtras(T animatable) {
+        return hairFlowers && animatable.getFlowerItem().is(LOTags.Items.HAIR_FLOWERS);
+    }
+
+    // true if caparisons and rump straps in the decor slot are drawn
+    protected boolean drawsCaparisonsInDecorSlot() {
+        return false;
+    }
+
+    // anything drawn after the blanket
+    protected void drawExtras(PoseStack poseStack, T animatable, MultiBufferSource bufferSource, float partialTick, int packedLight) {
+        if (hairFlowers) {
+            drawHairFlowers(poseStack, animatable, bufferSource, partialTick, packedLight);
+        }
+    }
+
+    // hair flowers (0 = mane, 1 = tail, 2 = both)
+    protected void drawHairFlowers(PoseStack poseStack, T animatable, MultiBufferSource bufferSource, float partialTick, int packedLight) {
+        ItemStack flower = animatable.getFlowerItem();
+        if (!flower.is(LOTags.Items.HAIR_FLOWERS)) return;
+        String path = HORSE + "decor/" + flower.getItem();
+        int type = animatable.getFlowerType();
+        if (type == 0) {
+            draw(lo(path + "_mane.png"), poseStack, animatable, bufferSource, partialTick, packedLight);
+        } else if (type == 1) {
+            draw(lo(path + "_tail.png"), poseStack, animatable, bufferSource, partialTick, packedLight);
+        } else if (type == 2) {
+            draw(lo(path + "_tail.png"), poseStack, animatable, bufferSource, partialTick, packedLight);
+            draw(lo(path + "_mane.png"), poseStack, animatable, bufferSource, partialTick, packedLight);
+        }
+    }
+
+    // ^^ -- end of specific hooks -- ^^
 
     // armor slot texture (null if unknown)
     private static ResourceLocation armorTexture(ItemStack armor) {
@@ -116,7 +179,7 @@ public class EquineTackLayer<T extends AbstractOMount & GeoEntity> extends GeoRe
         Item decorItem = decor.getItem();
         Item armorItem = armor.getItem();
 
-        // don't show blanket if caparison, rump strap, cosmetic, riot armor, or harness equipped
+        // don't show blanket if caparisons, rump strap, cosmetic, riot armor, or harness equipped
         if (decorItem instanceof RumpStrapItem || decorItem instanceof CosmeticsItem) return null;
         if (armorItem instanceof CaparisonItem || armorItem instanceof RumpStrapItem) return null;
         if (armorItem == LOItems.RIOT_HORSE_ARMOR.get() || animatable.isWearingHarness()) return null;
@@ -152,13 +215,13 @@ public class EquineTackLayer<T extends AbstractOMount & GeoEntity> extends GeoRe
     }
 
     // redraw again with one more texture on top (basically add a layer)
-    private void draw(ResourceLocation texture, PoseStack poseStack, T animatable, MultiBufferSource bufferSource, float partialTick, int packedLight) {
+    protected void draw(ResourceLocation texture, PoseStack poseStack, T animatable, MultiBufferSource bufferSource, float partialTick, int packedLight) {
         RenderType cutout = RenderType.entityCutout(texture);
         getRenderer().reRender(getDefaultBakedModel(animatable), poseStack, bufferSource, animatable, cutout,
                 bufferSource.getBuffer(cutout), partialTick, packedLight, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
     }
 
-    private static ResourceLocation lo(String path) {
+    protected static ResourceLocation lo(String path) {
         return new ResourceLocation(LivestockOverhaul.MODID, path);
     }
 }

@@ -20,7 +20,7 @@ public class ODonkeyRender extends GeoEntityRenderer<ODonkey> {
     public ODonkeyRender(EntityRendererProvider.Context renderManager) {
         super(renderManager, new ODonkeyModel());
         this.addRenderLayer(new ODonkeyBodyLayer(this));
-        this.addRenderLayer(new EquineTackLayer<>(this));
+        this.addRenderLayer(new EquineTackLayer<>(this).withHairFlowers());
     }
 
     @Override
