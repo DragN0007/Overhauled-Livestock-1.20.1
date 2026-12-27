@@ -9,6 +9,7 @@ public class LivestockOverhaulClientConfig {
     public static final ForgeConfigSpec.ConfigValue<Double> CULL_CUBES_DISTANCE;
     public static final ForgeConfigSpec.ConfigValue<Double> CULL_LAYERS_DISTANCE;
     public static final ForgeConfigSpec.BooleanValue CULL_HIDDEN;
+    public static final ForgeConfigSpec.BooleanValue REQUIRE_INFO_KEY;
     public static final ForgeConfigSpec.BooleanValue DISABLE_MARKINGS;
     public static final ForgeConfigSpec.BooleanValue DISABLE_TACK;
     public static final ForgeConfigSpec.BooleanValue HORSE_COAT_GUI;
@@ -36,6 +37,8 @@ public class LivestockOverhaulClientConfig {
         BUILDER.pop();
 
         BUILDER.push("GUI");
+        REQUIRE_INFO_KEY = BUILDER.comment("Should Jade require a configured key to be held to show extra animal information?")
+                .define("Require Held Key for Display Info", true);
         HORSE_COAT_GUI = BUILDER.comment("Should coats, markings, speed, jump strength and health show up on certain O-Mount GUIs?")
                 .define("Mount GUI Extras", true);
         HORSE_SPRINT_TIMER = BUILDER.comment("Should the sprint timer render on equines? *Note that this does not disable the mechanic itself, just the visual timer.")
