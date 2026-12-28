@@ -1,5 +1,6 @@
 package com.dragn0007.dragnlivestock.entities.cow.moobloom;
 
+import com.dragn0007.dragnlivestock.entities.cow.OCowTackLayer;
 import com.dragn0007.dragnlivestock.util.LOUtils;
 import com.dragn0007.dragnlivestock.util.LivestockOverhaulClientConfig;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -19,7 +20,7 @@ public class MoobloomRender extends GeoEntityRenderer<Moobloom> {
     public MoobloomRender(EntityRendererProvider.Context renderManager) {
         super(renderManager, new MoobloomModel());
         this.addRenderLayer(new MoobloomBodyLayer(this));
-        this.addRenderLayer(new MoobloomTackLayer(this));
+        this.addRenderLayer(new OCowTackLayer<>(this));
     }
 
     @Override

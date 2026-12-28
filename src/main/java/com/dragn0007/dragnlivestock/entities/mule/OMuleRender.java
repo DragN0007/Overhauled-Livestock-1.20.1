@@ -1,5 +1,6 @@
 package com.dragn0007.dragnlivestock.entities.mule;
 
+import com.dragn0007.dragnlivestock.entities.util.EquineTackLayer;
 import com.dragn0007.dragnlivestock.util.LOUtils;
 import com.dragn0007.dragnlivestock.util.LivestockOverhaulClientConfig;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -19,7 +20,7 @@ public class OMuleRender extends GeoEntityRenderer<OMule> {
     public OMuleRender(EntityRendererProvider.Context renderManager) {
         super(renderManager, new OMuleModel());
         this.addRenderLayer(new OMuleBodyLayer(this));
-        this.addRenderLayer(new OMuleTackLayer(this));
+        this.addRenderLayer(new EquineTackLayer<>(this).withHairFlowers());
     }
 
     @Override

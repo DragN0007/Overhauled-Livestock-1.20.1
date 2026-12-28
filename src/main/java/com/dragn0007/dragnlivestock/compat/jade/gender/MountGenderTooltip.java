@@ -15,7 +15,7 @@ public class MountGenderTooltip implements IEntityComponentProvider {
     @Override
     public void appendTooltip(ITooltip tooltip, EntityAccessor entityAccessor, IPluginConfig iPluginConfig) {
         AbstractOMount mount = (AbstractOMount)entityAccessor.getEntity();
-        if (entityAccessor.getPlayer().isShiftKeyDown()) {
+        if (entityAccessor.showDetails()) {
             if (mount.isFemale()) tooltip.add(Component.translatable("tooltip.dragnlivestock.jade.female.tooltip"));
             else if (mount.isMale()) tooltip.add(Component.translatable("tooltip.dragnlivestock.jade.male.tooltip"));
         }

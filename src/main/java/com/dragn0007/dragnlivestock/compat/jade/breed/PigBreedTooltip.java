@@ -15,7 +15,7 @@ public class PigBreedTooltip implements IEntityComponentProvider {
 
     @Override
     public void appendTooltip(ITooltip tooltip, EntityAccessor entityAccessor, IPluginConfig iPluginConfig) {
-        if (entityAccessor.getEntity() instanceof OPig animal && entityAccessor.getPlayer().isShiftKeyDown()) {
+        if (entityAccessor.getEntity() instanceof OPig animal && entityAccessor.showDetails()) {
             String breeds = LOUtils.getPigBreeds(animal.getBreed());
             tooltip.add(Component.translatable(breeds));
         }

@@ -15,7 +15,7 @@ public class GroundTieGoal extends Goal {
    }
 
    public boolean canContinueToUse() {
-      return this.mob.isSaddled() && !this.mob.isVehicle() && LivestockOverhaulCommonConfig.GROUND_TIE.get();
+      return this.mob.isSaddled() && !this.mob.isVehicle() && !this.mob.isInWaterOrBubble() && LivestockOverhaulCommonConfig.GROUND_TIE.get();
    }
 
    public boolean canUse() {

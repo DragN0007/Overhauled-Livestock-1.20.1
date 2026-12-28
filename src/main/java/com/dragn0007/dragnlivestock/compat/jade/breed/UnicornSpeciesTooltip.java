@@ -14,7 +14,7 @@ public class UnicornSpeciesTooltip implements IEntityComponentProvider {
 
     @Override
     public void appendTooltip(ITooltip tooltip, EntityAccessor entityAccessor, IPluginConfig iPluginConfig) {
-        if (entityAccessor.getEntity() instanceof Unicorn animal && entityAccessor.getPlayer().isShiftKeyDown()) {
+        if (entityAccessor.getEntity() instanceof Unicorn animal && entityAccessor.showDetails()) {
             String breeds = getBreeds(animal.getSpecies());
             tooltip.add(Component.translatable(breeds));
         }

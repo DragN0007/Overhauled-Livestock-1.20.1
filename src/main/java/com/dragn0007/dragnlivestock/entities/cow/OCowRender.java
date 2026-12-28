@@ -19,7 +19,7 @@ public class OCowRender extends GeoEntityRenderer<OCow> {
     public OCowRender(EntityRendererProvider.Context renderManager) {
         super(renderManager, new OCowModel());
         this.addRenderLayer(new OCowBodyLayer(this));
-        this.addRenderLayer(new OCowTackLayer(this));
+        this.addRenderLayer(new OCowTackLayer<>(this));
     }
 
     @Override

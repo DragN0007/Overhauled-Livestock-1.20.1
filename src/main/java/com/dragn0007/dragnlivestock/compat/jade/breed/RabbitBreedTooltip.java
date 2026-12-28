@@ -15,7 +15,7 @@ public class RabbitBreedTooltip implements IEntityComponentProvider {
 
     @Override
     public void appendTooltip(ITooltip tooltip, EntityAccessor entityAccessor, IPluginConfig iPluginConfig) {
-        if (entityAccessor.getEntity() instanceof ORabbit animal && entityAccessor.getPlayer().isShiftKeyDown()) {
+        if (entityAccessor.getEntity() instanceof ORabbit animal && entityAccessor.showDetails()) {
             String breeds = LOUtils.getRabbitBreeds(animal.getBreed());
             tooltip.add(Component.translatable(breeds));
         }

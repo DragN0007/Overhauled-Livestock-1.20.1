@@ -14,7 +14,7 @@ public class MoobloomBreedTooltip implements IEntityComponentProvider {
 
     @Override
     public void appendTooltip(ITooltip tooltip, EntityAccessor entityAccessor, IPluginConfig iPluginConfig) {
-        if (entityAccessor.getEntity() instanceof Moobloom animal && entityAccessor.getPlayer().isShiftKeyDown()) {
+        if (entityAccessor.getEntity() instanceof Moobloom animal && entityAccessor.showDetails()) {
             String breeds = getBreeds(animal.getPlantType());
             tooltip.add(Component.translatable(breeds));
         }

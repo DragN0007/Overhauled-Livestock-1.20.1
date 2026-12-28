@@ -457,8 +457,8 @@ public abstract class AbstractOMount extends AbstractChestedHorse {
                 } else if (mount.getFlowerType() == 2) {
                     mount.setFlowerType(0);
                 }
+                mount.setFlowerItem(itemStack.copyWithCount(1));
                 if (!player.getAbilities().instabuild) {itemStack.shrink(1);}
-                mount.setFlowerItem(itemStack);
                 this.playSound(SoundEvents.FLOWERING_AZALEA_PLACE, 0.5f, 1f);
                 return InteractionResult.SUCCESS;
             }

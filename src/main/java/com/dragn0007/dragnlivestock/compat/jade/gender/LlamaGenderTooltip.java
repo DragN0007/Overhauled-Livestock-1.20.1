@@ -15,7 +15,7 @@ public class LlamaGenderTooltip implements IEntityComponentProvider {
     @Override
     public void appendTooltip(ITooltip tooltip, EntityAccessor entityAccessor, IPluginConfig iPluginConfig) {
         OLlama animal = (OLlama)entityAccessor.getEntity();
-        if (entityAccessor.getPlayer().isShiftKeyDown()) {
+        if (entityAccessor.showDetails()) {
             if (animal.isFemale()) tooltip.add(Component.translatable("tooltip.dragnlivestock.jade.female.tooltip"));
             else if (animal.isMale()) tooltip.add(Component.translatable("tooltip.dragnlivestock.jade.male.tooltip"));
         }

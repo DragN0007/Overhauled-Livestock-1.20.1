@@ -15,7 +15,7 @@ public class GoatQualityTooltip implements IEntityComponentProvider {
 
     @Override
     public void appendTooltip(ITooltip tooltip, EntityAccessor entityAccessor, IPluginConfig iPluginConfig) {
-        if (LivestockOverhaulCommonConfig.QUALITY.get() && entityAccessor.getPlayer().isShiftKeyDown()) {
+        if (LivestockOverhaulCommonConfig.QUALITY.get() && entityAccessor.showDetails()) {
             if (entityAccessor.getEntity() instanceof OGoat animal) {
                 String quality = Integer.toString(animal.getQuality());
                 String rating = "(Fine)";

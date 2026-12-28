@@ -15,7 +15,7 @@ public class HorseBreedTooltip implements IEntityComponentProvider {
 
     @Override
     public void appendTooltip(ITooltip tooltip, EntityAccessor entityAccessor, IPluginConfig iPluginConfig) {
-        if (entityAccessor.getEntity() instanceof OHorse animal && entityAccessor.getEntity().getClass() == OHorse.class && entityAccessor.getPlayer().isShiftKeyDown()) {
+        if (entityAccessor.getEntity() instanceof OHorse animal && entityAccessor.getEntity().getClass() == OHorse.class && entityAccessor.showDetails()) {
             String breeds = LOUtils.getHorseBreeds(animal.getBreed());
             tooltip.add(Component.translatable(breeds));
         }
