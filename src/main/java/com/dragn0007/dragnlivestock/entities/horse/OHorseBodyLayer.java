@@ -37,7 +37,7 @@ public class OHorseBodyLayer extends GeoRenderLayer<OHorse> {
         if (atCullDistance || LivestockOverhaulClientConfig.DISABLE_MARKINGS.get()) return;
 
         if (!animatable.isUndead()) {
-            if (animatable.getOverlayVariant() != 0 || animatable.getOverlayLocation().equals(EquineMarkingOverlay.overlayFromOrdinal(animatable.getOverlayVariant()).toString())) {
+            if (animatable.getOverlayVariant() != 0 || animatable.getOverlayLocation().equals(EquineMarkingOverlay.overlayFromOrdinal(animatable.getOverlayVariant()).resourceLocation.toString())) {
                 EquineMarkingOverlay overlay = EquineMarkingOverlay.overlayFromOrdinal(animatable.getOverlayVariant());
                 RenderType renderMarkingType = RenderType.entityCutout(overlay.resourceLocation);
                 getRenderer().reRender(
@@ -48,7 +48,7 @@ public class OHorseBodyLayer extends GeoRenderLayer<OHorse> {
                 );
             }
 
-            if (!animatable.getOverlayLocation().equals(EquineMarkingOverlay.overlayFromOrdinal(animatable.getOverlayVariant()).toString())) {
+            if (!animatable.getOverlayLocation().equals(EquineMarkingOverlay.overlayFromOrdinal(animatable.getOverlayVariant()).resourceLocation.toString())) {
                 RenderType renderMarkingTypeDynamic = RenderType.entityCutout(this.getTexture(animatable));
                 getRenderer().reRender(
                         getDefaultBakedModel(animatable), poseStack, bufferSource,
