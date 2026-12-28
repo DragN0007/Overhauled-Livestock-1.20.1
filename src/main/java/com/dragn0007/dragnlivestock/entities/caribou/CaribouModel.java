@@ -59,8 +59,9 @@ public class CaribouModel extends DefaultedEntityGeoModel<Caribou> {
         TAN(new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/reindeer/tan.png")),
         WHITE(new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/reindeer/white.png"));
         public final ResourceLocation resourceLocation;
+        private static final Variant[] VALUES = values();
         Variant(ResourceLocation resourceLocation) {this.resourceLocation = resourceLocation;}
-        public static Variant variantFromOrdinal(int variant) { return Variant.values()[variant % Variant.values().length];}
+        public static Variant variantFromOrdinal(int variant) { return VALUES[variant % VALUES.length];}
     }
 
     public static final ResourceLocation ANIMATION = new ResourceLocation(LivestockOverhaul.MODID, "animations/o_horse.animation.json");

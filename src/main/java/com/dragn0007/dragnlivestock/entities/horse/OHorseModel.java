@@ -77,8 +77,9 @@ public class OHorseModel extends DefaultedEntityGeoModel<OHorse> {
         GRULLO_DUN(new ResourceLocation(LivestockOverhaul.MODID, default_path + "grullo_dun.png")),
         STEEL_GREY(new ResourceLocation(LivestockOverhaul.MODID, default_path + "steel_grey.png")),;
         public final ResourceLocation resourceLocation;
+        private static final Variant[] VALUES = values();
         Variant(ResourceLocation resourceLocation) {this.resourceLocation = resourceLocation;}
-        public static Variant variantFromOrdinal(int variant) { return Variant.values()[variant % Variant.values().length];}
+        public static Variant variantFromOrdinal(int variant) { return VALUES[variant % VALUES.length];}
     }
 
     public static final ResourceLocation ANIMATION = new ResourceLocation(LivestockOverhaul.MODID, "animations/o_horse.animation.json");

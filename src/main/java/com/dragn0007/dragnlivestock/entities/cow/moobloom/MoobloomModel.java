@@ -60,8 +60,9 @@ public class MoobloomModel extends DefaultedEntityGeoModel<Moobloom> {
         SWEET_BERRY(new ResourceLocation(LivestockOverhaul.MODID, default_path + "sweet_berry.png")),
         PEACH(new ResourceLocation(LivestockOverhaul.MODID, default_path + "peach.png"));
         public final ResourceLocation resourceLocation;
+        private static final Variant[] VALUES = values();
         Variant(ResourceLocation resourceLocation) {this.resourceLocation = resourceLocation;}
-        public static Variant variantFromOrdinal(int variant) { return Variant.values()[variant % Variant.values().length];}
+        public static Variant variantFromOrdinal(int variant) { return VALUES[variant % VALUES.length];}
     }
 
     public static final ResourceLocation ANIMATION = new ResourceLocation(LivestockOverhaul.MODID, "animations/o_cow.animation.json");

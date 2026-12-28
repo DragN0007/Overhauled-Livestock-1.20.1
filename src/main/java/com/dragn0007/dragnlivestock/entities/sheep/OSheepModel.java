@@ -77,8 +77,9 @@ public class OSheepModel extends DefaultedEntityGeoModel<OSheep> {
         MAHOGANY(new ResourceLocation(LivestockOverhaul.MODID, default_path + "mahogany.png")),
         DARK(new ResourceLocation(LivestockOverhaul.MODID, default_path + "dark.png")),;
         public final ResourceLocation resourceLocation;
+        private static final Variant[] VALUES = values();
         Variant(ResourceLocation resourceLocation) {this.resourceLocation = resourceLocation;}
-        public static Variant variantFromOrdinal(int variant) { return Variant.values()[variant % Variant.values().length];}
+        public static Variant variantFromOrdinal(int variant) { return VALUES[variant % VALUES.length];}
     }
 
     public static final ResourceLocation MODEL = new ResourceLocation(LivestockOverhaul.MODID, "geo/o_sheep.geo.json");

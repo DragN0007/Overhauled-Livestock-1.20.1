@@ -51,8 +51,9 @@ public class OLlamaModel extends DefaultedEntityGeoModel<OLlama> {
         SEAL(new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/llama/seal.png")),
         SILVER(new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/llama/silver.png"));
         public final ResourceLocation resourceLocation;
+        private static final Variant[] VALUES = values();
         Variant(ResourceLocation resourceLocation) {this.resourceLocation = resourceLocation;}
-        public static Variant variantFromOrdinal(int variant) { return Variant.values()[variant % Variant.values().length];}
+        public static Variant variantFromOrdinal(int variant) { return VALUES[variant % VALUES.length];}
     }
 
     public static final ResourceLocation MODEL = new ResourceLocation(LivestockOverhaul.MODID, "geo/o_llama.geo.json");

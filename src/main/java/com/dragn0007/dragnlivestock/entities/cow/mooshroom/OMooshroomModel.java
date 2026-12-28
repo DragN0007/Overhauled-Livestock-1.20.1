@@ -46,8 +46,9 @@ public class OMooshroomModel extends DefaultedEntityGeoModel<OMooshroom> {
         BROWN_MUSHROOM(new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/moobloom/brown_mushroom.png")),
         RED_MUSHROOM(new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/moobloom/red_mushroom.png"));
         public final ResourceLocation resourceLocation;
+        private static final Variant[] VALUES = values();
         Variant(ResourceLocation resourceLocation) {this.resourceLocation = resourceLocation;}
-        public static Variant variantFromOrdinal(int variant) { return Variant.values()[variant % Variant.values().length];}
+        public static Variant variantFromOrdinal(int variant) { return VALUES[variant % VALUES.length];}
     }
 
     public static final ResourceLocation FEMALE = new ResourceLocation(LivestockOverhaul.MODID, "geo/moobloom/o_mooshroom.geo.json");

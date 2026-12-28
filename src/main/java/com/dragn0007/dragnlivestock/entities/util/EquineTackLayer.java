@@ -28,7 +28,9 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoRenderer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 // Draws saddles, armor and blankets on horses, unicorns, donkeys, mules and caribou.
 // They all use the horse tack textures (textures/entity/horse/...).
@@ -44,6 +46,11 @@ import java.util.List;
 @OnlyIn(Dist.CLIENT)
 public class EquineTackLayer<T extends AbstractOMount & GeoEntity> extends GeoRenderLayer<T> {
     protected static final String HORSE = "textures/entity/horse/";
+    private static final Map<Item, ResourceLocation> SADDLES = new HashMap<>();
+    private static final Map<Item, ResourceLocation> CAPARISONS = new HashMap<>();
+    private static final Map<Item, ResourceLocation> ARMOR = new HashMap<>();
+    private static final Map<Item, ResourceLocation> BLANKETS = new HashMap<>();
+    private static final Map<Item, Map<Item, ResourceLocation>> UNDER_ARMOR = new HashMap<>();
 
     private boolean hairFlowers = false;
 
@@ -71,17 +78,17 @@ public class EquineTackLayer<T extends AbstractOMount & GeoEntity> extends GeoRe
 
         // saddle
         if (saddle.getItem() instanceof SaddleItem saddleItem && !animatable.isWearingHarness()) {
-            draw(lo(HORSE + "tack/" + saddleItem + ".png"), poseStack, animatable, bufferSource, partialTick, packedLight);
+            draw(SADDLES.computeIfAbsent(saddleItem, i -> lo(HORSE + "tack/" + i + ".png")), poseStack, animatable, bufferSource, partialTick, packedLight);
         }
 
         // caparisons / rump straps (decor slot)
         if (drawsCaparisonsInDecorSlot() && (decor.getItem() instanceof CaparisonItem || decor.getItem() instanceof RumpStrapItem)) {
-            draw(new ResourceLocation("medievalembroidery", HORSE + "caparison/" + decor.getItem() + ".png"), poseStack, animatable, bufferSource, partialTick, packedLight);
+            draw(CAPARISONS.computeIfAbsent(decor.getItem(), i -> new ResourceLocation("medievalembroidery", HORSE + "caparison/" + i + ".png")), poseStack, animatable, bufferSource, partialTick, packedLight);
         }
 
         // armor
         if (!armor.isEmpty()) {
-            ResourceLocation armorTexture = armorTexture(armor);
+            ResourceLocation armorTexture = ARMOR.computeIfAbsent(armor.getItem(), i -> armorTexture(armor));
             if (armorTexture == null) return;
             draw(armorTexture, poseStack, animatable, bufferSource, partialTick, packedLight);
         }
@@ -89,7 +96,7 @@ public class EquineTackLayer<T extends AbstractOMount & GeoEntity> extends GeoRe
         // blanket
         if (!decor.isEmpty() && !(decor.getItem() instanceof CaparisonItem)) {
             ResourceLocation blanketTexture = armor.isEmpty()
-                    ? blanketTexture(decor)
+                    ? BLANKETS.computeIfAbsent(decor.getItem(), i -> blanketTexture(decor))
                     : blanketUnderArmorTexture(decor, armor, animatable);
             if (blanketTexture != null) {
                 draw(blanketTexture, poseStack, animatable, bufferSource, partialTick, packedLight);
@@ -183,6 +190,12 @@ public class EquineTackLayer<T extends AbstractOMount & GeoEntity> extends GeoRe
         if (decorItem instanceof RumpStrapItem || decorItem instanceof CosmeticsItem) return null;
         if (armorItem instanceof CaparisonItem || armorItem instanceof RumpStrapItem) return null;
         if (armorItem == LOItems.RIOT_HORSE_ARMOR.get() || animatable.isWearingHarness()) return null;
+
+        return UNDER_ARMOR.computeIfAbsent(armorItem, a -> new HashMap<>())
+                .computeIfAbsent(decorItem, d -> buildUnderArmorTexture(decor, decorItem, armorItem));
+    }
+
+    private static ResourceLocation buildUnderArmorTexture(ItemStack decor, Item decorItem, Item armorItem) {
 
         String color = blanketColor(decor);
         // special (themed) blankets have no single color, so they keep their own pattern, even under leather
