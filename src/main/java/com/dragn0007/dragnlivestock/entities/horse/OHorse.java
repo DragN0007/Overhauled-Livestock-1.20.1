@@ -1831,9 +1831,11 @@ public class OHorse extends AbstractOMount implements GeoEntity {
 	}
 
 	@Override
+	private boolean dynamicCoatRolled = false;
 	public void onAddedToWorld() {
 		super.onAddedToWorld();
-		if(!this.level().isClientSide() && LivestockOverhaulCommonConfig.DYNAMIC_RESOURCE_SPAWNS.get()) {
+		if(!this.level().isClientSide() && !this.dynamicCoatRolled && LivestockOverhaulCommonConfig.DYNAMIC_RESOURCE_SPAWNS.get()) {
+			this.dynamicCoatRolled = true;
 			int id = this.getId();
 
 			if (random.nextDouble() <= LivestockOverhaulCommonConfig.DYNAMIC_RESOURCE_SPAWN_PERCENT.get()) {

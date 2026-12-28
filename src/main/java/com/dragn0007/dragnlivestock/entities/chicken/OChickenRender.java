@@ -40,7 +40,7 @@ public class OChickenRender extends GeoEntityRenderer<OChicken> {
         boolean atCullDistance = distanceSq > LivestockOverhaulClientConfig.CULL_CUBES_DISTANCE.get();
         if (player != null) {
             if (LivestockOverhaulClientConfig.CULL_HIDDEN.get())
-                if (body.isPresent()) {body.ifPresent(b -> b.setHidden(LOUtils.entityIsHidden(animatable)));}
+                if (body.isPresent()) {body.ifPresent(b -> b.setHidden(LOUtils.entityIsHiddenCached(animatable)));}
             if (tail.isPresent()) {tail.ifPresent(b -> b.setHidden(atCullDistance));}
             if (gizzard.isPresent()) {gizzard.ifPresent(b -> b.setHidden(atCullDistance));}
             if (neck_tag.isPresent()) {neck_tag.ifPresent(b -> b.setHidden(atCullDistance));}

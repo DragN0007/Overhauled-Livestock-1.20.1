@@ -45,7 +45,7 @@ public class OGoatRender extends GeoEntityRenderer<OGoat> {
         boolean atCullDistance = distanceSq > LivestockOverhaulClientConfig.CULL_CUBES_DISTANCE.get();
         if (player != null) {
             if (LivestockOverhaulClientConfig.CULL_HIDDEN.get())
-                if (body.isPresent()) {body.ifPresent(b -> b.setHidden(LOUtils.entityIsHidden(animatable)));}
+                if (body.isPresent()) {body.ifPresent(b -> b.setHidden(LOUtils.entityIsHiddenCached(animatable)));}
             if (wool_neck.isPresent()) {wool_neck.ifPresent(b -> b.setHidden(atCullDistance));}
             if (wool_rt.isPresent()) {wool_rt.ifPresent(b -> b.setHidden(atCullDistance));}
             if (wool_lt.isPresent()) {wool_lt.ifPresent(b -> b.setHidden(atCullDistance));}

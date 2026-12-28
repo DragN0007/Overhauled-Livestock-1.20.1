@@ -44,7 +44,7 @@ public class ODonkeyRender extends GeoEntityRenderer<ODonkey> {
         boolean atCullDistance = distanceSq > LivestockOverhaulClientConfig.CULL_CUBES_DISTANCE.get();
         if (player != null) {
             if (LivestockOverhaulClientConfig.CULL_HIDDEN.get())
-                if (body.isPresent()) {body.ifPresent(b -> b.setHidden(LOUtils.entityIsHidden(animatable)));}
+                if (body.isPresent()) {body.ifPresent(b -> b.setHidden(LOUtils.entityIsHiddenCached(animatable)));}
             if (saddle.isPresent()) {saddle.ifPresent(b -> b.setHidden(atCullDistance));}
             if (reins.isPresent()) {reins.ifPresent(b -> b.setHidden(atCullDistance));}
             if (saddlebags.isPresent()) {saddlebags.ifPresent(b -> b.setHidden(atCullDistance));}

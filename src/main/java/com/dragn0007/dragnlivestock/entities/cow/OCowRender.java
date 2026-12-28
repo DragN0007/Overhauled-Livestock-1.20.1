@@ -57,7 +57,7 @@ public class OCowRender extends GeoEntityRenderer<OCow> {
         boolean atCullDistance = distanceSq > LivestockOverhaulClientConfig.CULL_CUBES_DISTANCE.get();
         if (player != null) {
             if (LivestockOverhaulClientConfig.CULL_HIDDEN.get())
-                if (body.isPresent()) {body.ifPresent(b -> b.setHidden(LOUtils.entityIsHidden(animatable)));}
+                if (body.isPresent()) {body.ifPresent(b -> b.setHidden(LOUtils.entityIsHiddenCached(animatable)));}
             if (body_fluff.isPresent()) {body_fluff.ifPresent(b -> b.setHidden(atCullDistance));}
             if (neck_fluff.isPresent()) {neck_fluff.ifPresent(b -> b.setHidden(atCullDistance));}
             if (head_fluff.isPresent()) {head_fluff.ifPresent(b -> b.setHidden(atCullDistance));}

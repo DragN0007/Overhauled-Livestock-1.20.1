@@ -41,7 +41,7 @@ public class OCamelRender extends GeoEntityRenderer<OCamel> {
         boolean atCullDistance = distanceSq > LivestockOverhaulClientConfig.CULL_CUBES_DISTANCE.get();
         if (player != null) {
             if (LivestockOverhaulClientConfig.CULL_HIDDEN.get())
-                if (body.isPresent()) {body.ifPresent(b -> b.setHidden(LOUtils.entityIsHidden(animatable)));}
+                if (body.isPresent()) {body.ifPresent(b -> b.setHidden(LOUtils.entityIsHiddenCached(animatable)));}
             if (saddlebags.isPresent()) {saddlebags.ifPresent(b -> b.setHidden(atCullDistance));}
             if (halter.isPresent()) {halter.ifPresent(b -> b.setHidden(atCullDistance));}
             if (tail.isPresent()) {tail.ifPresent(b -> b.setHidden(atCullDistance));}

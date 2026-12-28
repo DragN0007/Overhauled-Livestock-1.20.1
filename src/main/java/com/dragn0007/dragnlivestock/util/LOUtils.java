@@ -10,6 +10,7 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.PackSource;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.*;
@@ -17,14 +18,25 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class LOUtils {
     public static Random random = new Random();
     public static final Map<String, ResourceLocation> TEXTURE_CACHE = new HashMap<>();
 
-    public static ResourceLocation getRandomClientCoat(String folderName) {
+    private static final Map<String, List<ResourceLocation>> COAT_TEXTURES = new ConcurrentHashMap<>();
+
+    public static List<ResourceLocation> getCoatTextures(String folder) {
+        return COAT_TEXTURES.computeIfAbsent(folder, LOUtils::scanCoatTextures);
+    }
+
+    private static List<ResourceLocation> scanCoatTextures(String folder) {
         PackRepository packRepository = Minecraft.getInstance().getResourcePackRepository();
         List<ResourceLocation> allTextures = new ArrayList<>();
         for(Pack pack: packRepository.getSelectedPacks()) {
@@ -33,18 +45,28 @@ public class LOUtils {
             try(PackResources packResources = pack.open()) {
                 Set<String> namespaces = packResources.getNamespaces(PackType.CLIENT_RESOURCES);
                 for(String namespace : namespaces) {
-                    packResources.listResources(PackType.CLIENT_RESOURCES, namespace, folderName, (resourceLocation, inputStreamIoSupplier) -> {
+                    packResources.listResources(PackType.CLIENT_RESOURCES, namespace, folder, (resourceLocation, inputStreamIoSupplier) -> {
                         if(resourceLocation.toString().endsWith(".png")) allTextures.add(resourceLocation);
                     });
                 }
             } catch (Exception e) {
                 if (LivestockOverhaulCommonConfig.DEBUG_LOGS.get())
-                LivestockOverhaul.LOGGER.error("Failed to randomly get a client coat from: " + folderName);
-                return MissingTextureAtlasSprite.getLocation();
+                    LivestockOverhaul.LOGGER.error("Failed to randomly get a client coat from: " + folder);
+                return List.of();
             }
-        } if(allTextures.isEmpty()) {
+        }
+        return allTextures;
+    }
+
+    public static void clearCoatTextures() {
+        COAT_TEXTURES.clear();
+    }
+
+    public static ResourceLocation getRandomClientCoat(String folderName) {
+        List<ResourceLocation> allTextures = getCoatTextures(folderName);
+        if(allTextures.isEmpty()) {
             if (LivestockOverhaulCommonConfig.DEBUG_LOGS.get())
-            LivestockOverhaul.LOGGER.error("Failed to randomly get a client coat from: " + folderName + ", nothing found in folder.");
+                LivestockOverhaul.LOGGER.error("Failed to randomly get a client coat from: " + folderName + ", nothing found in folder.");
             return MissingTextureAtlasSprite.getLocation();
         }
         return allTextures.get(random.nextInt(allTextures.size()));
@@ -64,13 +86,13 @@ public class LOUtils {
                 }
             } catch (Exception e) {
                 if (LivestockOverhaulCommonConfig.DEBUG_LOGS.get())
-                LivestockOverhaul.LOGGER.error("Failed to randomly get server coat from: " + folderName);
+                    LivestockOverhaul.LOGGER.error("Failed to randomly get server coat from: " + folderName);
                 return MissingTextureAtlasSprite.getLocation();
             }
         }
         if(allTextures.isEmpty()) {
             if (LivestockOverhaulCommonConfig.DEBUG_LOGS.get())
-            LivestockOverhaul.LOGGER.error("Failed to randomly get a server coat from: " + folderName);
+                LivestockOverhaul.LOGGER.error("Failed to randomly get a server coat from: " + folderName);
             return MissingTextureAtlasSprite.getLocation();
         }
         return allTextures.get(random.nextInt(allTextures.size()));
