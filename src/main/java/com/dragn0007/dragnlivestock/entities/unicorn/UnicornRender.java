@@ -45,6 +45,10 @@ public class UnicornRender extends GeoEntityRenderer<Unicorn> {
 
         //culls unnecessary bones at a certain distance to improve performance
         Player player = Minecraft.getInstance().player;
+        if (player == null || isReRender) {
+            super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
+            return;
+        }
         double distanceSq = animatable.distanceToSqr(player);
         boolean atCullDistance = distanceSq > LivestockOverhaulClientConfig.CULL_CUBES_DISTANCE.get();
         if (player != null) {

@@ -97,6 +97,21 @@ public class LOUtils {
         return false;
     }
 
+    private static final Map<Entity, Boolean> HIDDEN = new WeakHashMap<>();
+    private static final Map<Entity, Long> HIDDEN_CHECKED_AT = new WeakHashMap<>();
+
+    public static boolean entityIsHiddenCached(Entity entity) {
+        long now = entity.level().getGameTime();
+        Boolean hidden = HIDDEN.get(entity);
+        Long last =  HIDDEN_CHECKED_AT.get(entity);
+        if (hidden == null || last == null ||  now - last >= 5) {
+            hidden = entityIsHidden(entity);
+            HIDDEN.put(entity, hidden);
+            HIDDEN_CHECKED_AT.put(entity, now);
+        }
+        return hidden;
+    }
+
     public static String getHorseBreeds(int breed) {
         return switch (breed) {
             case 0 -> "Mustang";
