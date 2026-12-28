@@ -660,23 +660,12 @@ public class OHorse extends AbstractOMount implements GeoEntity {
 		List<ItemStack> armorSlots = (List<ItemStack>) this.getArmorSlots();
 		ItemStack armorItemStack = armorSlots.get(2);
 
-		if (this.isOnSand()) {
-			if (!this.hasSlownessEffect()) this.applySlownessEffect();
-		} else if (!(!this.isDraftBreed() && armorItemStack.getItem() instanceof HorseArmorItem) || !(this.isRacingBreed() && armorItemStack.getItem() instanceof LightHorseArmorItem)) {
-			if (this.hasSlownessEffect()) this.removeSlownessEffect();
-		}
-
-		if (armorItemStack.getItem() instanceof HorseArmorItem) {
-			if (!this.isDraftBreed()) {
-				if (!this.hasSlownessEffect()) this.applySlownessEffect();
-			} else if (!this.isOnSand()) {
-				if (this.hasSlownessEffect()) this.removeSlownessEffect();
-			}
-		} else if (armorItemStack.getItem() instanceof LightHorseArmorItem) {
-			if (this.isRacingBreed()) {
-				if (!this.hasSlownessEffect()) this.applySlownessEffect();
-			} else if (!this.isOnSand())
-				if (this.hasSlownessEffect()) this.removeSlownessEffect();
+		if (!this.level().isClientSide && this.tickCount % 10 == 0) {
+			boolean heavy = armorItemStack.getItem() instanceof HorseArmorItem && !this.isDraftBreed();
+			boolean light = armorItemStack.getItem() instanceof LightHorseArmorItem && this.isRacingBreed();
+			boolean slow = this.isOnSand() || heavy || light;
+			 if (slow && !this.hasSlownessEffect()) this.applySlownessEffect();
+			 else if (!slow && this.hasSlownessEffect()) this.removeSlownessEffect();
 		}
 
 		if (!this.isBaby() && LivestockOverhaulCommonConfig.HORSE_HAIR_GROWTH.get()) {
