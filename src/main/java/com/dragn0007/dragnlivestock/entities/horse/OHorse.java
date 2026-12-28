@@ -848,6 +848,7 @@ public class OHorse extends AbstractOMount implements GeoEntity {
 			this.setFlowerItem(decorItem);}
 		if (tag.contains("IsBranded")) {this.setIsBranded(tag.getBoolean("IsBranded"));}
 		if (tag.contains("IsHallow")) {this.setHallow(tag.getBoolean("IsHallow"));}
+		tag.getBoolean("DynamicCoatRolled");
 	}
 
 	@Override
@@ -872,6 +873,7 @@ public class OHorse extends AbstractOMount implements GeoEntity {
 		if(!this.getFlowerItem().isEmpty()) {tag.put("FlowerItem", this.getFlowerItem().save(new CompoundTag()));}
 		tag.putBoolean("IsBranded", this.isBranded());
 		tag.putBoolean("IsHallow", this.isHallow());
+		tag.putBoolean("DynamicCoatRolled", this.dynamicCoatRolled);
 	}
 
 	@Override
@@ -1830,8 +1832,8 @@ public class OHorse extends AbstractOMount implements GeoEntity {
 		}
 	}
 
-	@Override
 	private boolean dynamicCoatRolled = false;
+	@Override
 	public void onAddedToWorld() {
 		super.onAddedToWorld();
 		if(!this.level().isClientSide() && !this.dynamicCoatRolled && LivestockOverhaulCommonConfig.DYNAMIC_RESOURCE_SPAWNS.get()) {

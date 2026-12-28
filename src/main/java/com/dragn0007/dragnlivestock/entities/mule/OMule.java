@@ -523,6 +523,7 @@ public class OMule extends AbstractOMount implements GeoEntity {
 			ItemStack decorItem = ItemStack.of(tag.getCompound("FlowerItem"));
 			this.setFlowerItem(decorItem);
 		}
+		tag.getBoolean("DynamicCoatRolled");
 	}
 
 	@Override
@@ -541,6 +542,7 @@ public class OMule extends AbstractOMount implements GeoEntity {
 		if(!this.getFlowerItem().isEmpty()) {
 			tag.put("FlowerItem", this.getFlowerItem().save(new CompoundTag()));
 		}
+		tag.putBoolean("DynamicCoatRolled", this.dynamicCoatRolled);
 	}
 
 	@Override
@@ -690,10 +692,12 @@ public class OMule extends AbstractOMount implements GeoEntity {
 	@Override
 	public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {return null;}
 
+	private boolean dynamicCoatRolled = false;
 	@Override
 	public void onAddedToWorld() {
 		super.onAddedToWorld();
-		if(!this.level().isClientSide() && LivestockOverhaulCommonConfig.DYNAMIC_RESOURCE_SPAWNS.get()) {
+		if(!this.level().isClientSide() && !this.dynamicCoatRolled && LivestockOverhaulCommonConfig.DYNAMIC_RESOURCE_SPAWNS.get()) {
+			dynamicCoatRolled = true;
 			int id = this.getId();
 
 			if (random.nextDouble() <= LivestockOverhaulCommonConfig.DYNAMIC_RESOURCE_SPAWN_PERCENT.get()) {

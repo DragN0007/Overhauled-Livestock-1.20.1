@@ -322,6 +322,7 @@ public class Unicorn extends OHorse implements GeoEntity {
 		if (tag.contains("Flower_Type")) {this.setFlowerType(tag.getInt("Flower_Type"));}
 		if(tag.contains("FlowerItem")) {ItemStack decorItem = ItemStack.of(tag.getCompound("FlowerItem"));this.setFlowerItem(decorItem);}
 		this.updateContainerEquipment();
+		tag.getBoolean("DynamicCoatRolled");
 	}
 
 	@Override
@@ -341,6 +342,7 @@ public class Unicorn extends OHorse implements GeoEntity {
 		tag.putInt("ManeGrowthTime", this.maneGrowthTick);
 		tag.putInt("Flower_Type", this.getFlowerType());
 		if(!this.getFlowerItem().isEmpty()) {tag.put("FlowerItem", this.getFlowerItem().save(new CompoundTag()));}
+		tag.putBoolean("DynamicCoatRolled", this.dynamicCoatRolled);
 
 		if (this.hasChest()) {
 			ListTag listtag = new ListTag();
@@ -724,10 +726,12 @@ public class Unicorn extends OHorse implements GeoEntity {
 		}
 	}
 
+	private boolean dynamicCoatRolled = false;
 	@Override
 	public void onAddedToWorld() {
 		super.onAddedToWorld();
-		if(!this.level().isClientSide() && LivestockOverhaulCommonConfig.DYNAMIC_RESOURCE_SPAWNS.get()) {
+		if(!this.level().isClientSide() && !this.dynamicCoatRolled && LivestockOverhaulCommonConfig.DYNAMIC_RESOURCE_SPAWNS.get()) {
+			dynamicCoatRolled = true;
 			int id = this.getId();
 
 			if (random.nextDouble() <= LivestockOverhaulCommonConfig.DYNAMIC_RESOURCE_SPAWN_PERCENT.get()) {

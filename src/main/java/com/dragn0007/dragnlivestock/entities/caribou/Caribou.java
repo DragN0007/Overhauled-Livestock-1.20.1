@@ -597,6 +597,7 @@ public class Caribou extends AbstractOMount implements GeoEntity, Taggable {
 		if (tag.contains("Feathering")) {this.setFeathering(tag.getInt("Feathering"));}
 		if (tag.contains("Eyes")) {this.setEyeVariant(tag.getInt("Eyes"));}
 		if (tag.contains("SprintTime")) {this.sprintTick = tag.getInt("SprintTime");}
+		tag.getBoolean("DynamicCoatRolled");
 	}
 
 	@Override
@@ -612,6 +613,7 @@ public class Caribou extends AbstractOMount implements GeoEntity, Taggable {
 		tag.putInt("Feathering", this.getFeathering());
 		tag.putInt("Eyes", this.getEyeVariant());
 		tag.putInt("SprintTime", this.sprintTick);
+		tag.putBoolean("DynamicCoatRolled", this.dynamicCoatRolled);
 	}
 
 	@Override
@@ -810,10 +812,12 @@ public class Caribou extends AbstractOMount implements GeoEntity, Taggable {
 		}
 	}
 
+	private boolean dynamicCoatRolled = false;
 	@Override
 	public void onAddedToWorld() {
 		super.onAddedToWorld();
-		if(!this.level().isClientSide() && LivestockOverhaulCommonConfig.DYNAMIC_RESOURCE_SPAWNS.get()) {
+		if(!this.level().isClientSide() && !this.dynamicCoatRolled && LivestockOverhaulCommonConfig.DYNAMIC_RESOURCE_SPAWNS.get()) {
+			this.dynamicCoatRolled = true;
 			int id = this.getId();
 
 			if (random.nextDouble() <= LivestockOverhaulCommonConfig.DYNAMIC_RESOURCE_SPAWN_PERCENT.get()) {
