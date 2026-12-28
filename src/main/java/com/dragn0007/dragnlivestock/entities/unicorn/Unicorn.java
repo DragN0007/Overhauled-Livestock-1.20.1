@@ -322,7 +322,7 @@ public class Unicorn extends OHorse implements GeoEntity {
 		if (tag.contains("Flower_Type")) {this.setFlowerType(tag.getInt("Flower_Type"));}
 		if(tag.contains("FlowerItem")) {ItemStack decorItem = ItemStack.of(tag.getCompound("FlowerItem"));this.setFlowerItem(decorItem);}
 		this.updateContainerEquipment();
-		tag.getBoolean("DynamicCoatRolled");
+		this.dynamicCoatRolled = tag.getBoolean("DynamicCoatRolled");
 	}
 
 	@Override
@@ -342,7 +342,7 @@ public class Unicorn extends OHorse implements GeoEntity {
 		tag.putInt("ManeGrowthTime", this.maneGrowthTick);
 		tag.putInt("Flower_Type", this.getFlowerType());
 		if(!this.getFlowerItem().isEmpty()) {tag.put("FlowerItem", this.getFlowerItem().save(new CompoundTag()));}
-		this.dynamicCoatRolled = tag.getBoolean("DynamicCoatRolled");
+		tag.getBoolean("DynamicCoatRolled");
 
 		if (this.hasChest()) {
 			ListTag listtag = new ListTag();
