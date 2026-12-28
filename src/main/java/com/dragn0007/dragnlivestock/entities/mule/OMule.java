@@ -49,8 +49,8 @@ import org.jetbrains.annotations.NotNull;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.GeoAnimatable;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.animation.*;
+import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
@@ -523,7 +523,7 @@ public class OMule extends AbstractOMount implements GeoEntity {
 			ItemStack decorItem = ItemStack.of(tag.getCompound("FlowerItem"));
 			this.setFlowerItem(decorItem);
 		}
-		tag.getBoolean("DynamicCoatRolled");
+		this.dynamicCoatRolled = tag.getBoolean("DynamicCoatRolled");
 	}
 
 	@Override

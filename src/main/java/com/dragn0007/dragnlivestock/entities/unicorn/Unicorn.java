@@ -342,7 +342,7 @@ public class Unicorn extends OHorse implements GeoEntity {
 		tag.putInt("ManeGrowthTime", this.maneGrowthTick);
 		tag.putInt("Flower_Type", this.getFlowerType());
 		if(!this.getFlowerItem().isEmpty()) {tag.put("FlowerItem", this.getFlowerItem().save(new CompoundTag()));}
-		tag.putBoolean("DynamicCoatRolled", this.dynamicCoatRolled);
+		this.dynamicCoatRolled = tag.getBoolean("DynamicCoatRolled");
 
 		if (this.hasChest()) {
 			ListTag listtag = new ListTag();

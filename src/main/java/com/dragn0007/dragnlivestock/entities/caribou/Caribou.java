@@ -62,8 +62,8 @@ import org.jetbrains.annotations.NotNull;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.GeoAnimatable;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.animation.*;
+import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
@@ -597,7 +597,7 @@ public class Caribou extends AbstractOMount implements GeoEntity, Taggable {
 		if (tag.contains("Feathering")) {this.setFeathering(tag.getInt("Feathering"));}
 		if (tag.contains("Eyes")) {this.setEyeVariant(tag.getInt("Eyes"));}
 		if (tag.contains("SprintTime")) {this.sprintTick = tag.getInt("SprintTime");}
-		tag.getBoolean("DynamicCoatRolled");
+		this.dynamicCoatRolled = tag.getBoolean("DynamicCoatRolled");
 	}
 
 	@Override

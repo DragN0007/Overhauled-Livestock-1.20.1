@@ -471,7 +471,7 @@ public class ORabbit extends TamableAnimal implements GeoEntity {
 		if (tag.contains("PoopTime"))this.poopTime = tag.getInt("PoopTime");
 		if (tag.contains("Sheared"))this.setSheared(tag.getBoolean("Sheared"));
 		if (tag.contains("ShearedTime"))this.regrowWoolCounter = tag.getInt("ShearedTime");
-		tag.getBoolean("DynamicCoatRolled");
+		this.dynamicCoatRolled = tag.getBoolean("DynamicCoatRolled");;
 
 	}
 
