@@ -38,7 +38,6 @@ public class CaribouBodyLayer extends GeoRenderLayer<Caribou> {
         if (atCullDistance) return;
 
         if (animatable.getOverlayVariant() != 0) {
-            if (animatable.getOverlayVariant() != 0 || animatable.getOverlayLocation().equals(EquineMarkingOverlay.overlayFromOrdinal(animatable.getOverlayVariant()).resourceLocation.toString())) {
                 EquineMarkingOverlay overlay = EquineMarkingOverlay.overlayFromOrdinal(animatable.getOverlayVariant());
                 RenderType renderMarkingType = RenderType.entityCutout(overlay.resourceLocation);
                 getRenderer().reRender(
@@ -58,7 +57,6 @@ public class CaribouBodyLayer extends GeoRenderLayer<Caribou> {
                         1.0F, 1.0F, 1.0F, 1.0F
                 );
             }
-        }
 
         EquineEyeColorOverlay eyes = EquineEyeColorOverlay.eyesFromOrdinal(animatable.getEyeVariant());
         RenderType renderEyeType = RenderType.entityCutout(eyes.resourceLocation);

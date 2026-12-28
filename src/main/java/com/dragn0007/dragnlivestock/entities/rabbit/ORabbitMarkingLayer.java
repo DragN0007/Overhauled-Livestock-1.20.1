@@ -47,8 +47,8 @@ public class ORabbitMarkingLayer extends GeoRenderLayer<ORabbit> {
                     1, 1, 1, 1);
         }
 
-        if (animatable.getOverlayVariant() == 0 || animatable.isBaby()) return;
-        if (animatable.getOverlayLocation().equals(Overlay.overlayFromOrdinal(animatable.getOverlayVariant()).resourceLocation.toString())) {
+        if (animatable.isBaby()) return;
+        if (animatable.getOverlayVariant() != 0 && animatable.getOverlayLocation().equals(Overlay.overlayFromOrdinal(animatable.getOverlayVariant()).toString())) {
             Overlay overlay = Overlay.overlayFromOrdinal(animatable.getOverlayVariant());
             RenderType renderMarkingType = RenderType.entityCutout(overlay.resourceLocation);
             getRenderer().reRender(

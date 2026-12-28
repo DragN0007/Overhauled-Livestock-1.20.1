@@ -35,7 +35,6 @@ public class ODonkeyBodyLayer extends GeoRenderLayer<ODonkey> {
         boolean atCullDistance = distanceSq > LivestockOverhaulClientConfig.CULL_LAYERS_DISTANCE.get();
         if (atCullDistance) return;
         if (animatable.getOverlayVariant() != 0) {
-            if (animatable.getOverlayVariant() != 0 || animatable.getOverlayLocation().equals(EquineMarkingOverlay.overlayFromOrdinal(animatable.getOverlayVariant()).resourceLocation.toString())) {
                 EquineMarkingOverlay overlay = EquineMarkingOverlay.overlayFromOrdinal(animatable.getOverlayVariant());
                 RenderType renderMarkingType = RenderType.entityCutout(overlay.resourceLocation);
                 getRenderer().reRender(
@@ -55,7 +54,6 @@ public class ODonkeyBodyLayer extends GeoRenderLayer<ODonkey> {
                         1.0F, 1.0F, 1.0F, 1.0F
                 );
             }
-        }
 
         EquineEyeColorOverlay eyes = EquineEyeColorOverlay.eyesFromOrdinal(animatable.getEyeVariant());
         RenderType renderEyeType = RenderType.entityCutout(eyes.resourceLocation);
