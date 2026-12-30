@@ -61,8 +61,8 @@ import org.jetbrains.annotations.NotNull;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.GeoAnimatable;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.animation.*;
+import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
@@ -660,23 +660,10 @@ public class OHorse extends AbstractOMount implements GeoEntity {
 		List<ItemStack> armorSlots = (List<ItemStack>) this.getArmorSlots();
 		ItemStack armorItemStack = armorSlots.get(2);
 
-		if (this.isOnSand()) {
-			if (!this.hasSlownessEffect()) this.applySlownessEffect();
-		} else if (!(!this.isDraftBreed() && armorItemStack.getItem() instanceof HorseArmorItem) || !(this.isRacingBreed() && armorItemStack.getItem() instanceof LightHorseArmorItem)) {
-			if (this.hasSlownessEffect()) this.removeSlownessEffect();
-		}
-
-		if (armorItemStack.getItem() instanceof HorseArmorItem) {
-			if (!this.isDraftBreed()) {
-				if (!this.hasSlownessEffect()) this.applySlownessEffect();
-			} else if (!this.isOnSand()) {
-				if (this.hasSlownessEffect()) this.removeSlownessEffect();
-			}
-		} else if (armorItemStack.getItem() instanceof LightHorseArmorItem) {
-			if (this.isRacingBreed()) {
-				if (!this.hasSlownessEffect()) this.applySlownessEffect();
-			} else if (!this.isOnSand())
-				if (this.hasSlownessEffect()) this.removeSlownessEffect();
+		if (!this.level().isClientSide && this.tickCount % 10 == 0) {
+			boolean heavy = armorItemStack.getItem() instanceof HorseArmorItem && !this.isDraftBreed();
+			boolean light = armorItemStack.getItem() instanceof LightHorseArmorItem && this.isRacingBreed();
+			this.setTerrainSpeed(this.isOnSand() || heavy || light ? TERRAIN_SLOW : 0);
 		}
 
 		if (!this.isBaby() && LivestockOverhaulCommonConfig.HORSE_HAIR_GROWTH.get()) {
@@ -708,7 +695,7 @@ public class OHorse extends AbstractOMount implements GeoEntity {
 		if (this.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(SPRINT_SPEED_MOD) && !(sprintTick <= 0) && this.hasControllingPassenger() && isMoving) {
 			sprintTick--;
 			if (controllingPassenger != null && !(sprintTick <= 0)) {
-				if (controllingPassenger instanceof Player player && LivestockOverhaulClientConfig.HORSE_SPRINT_TIMER.get()) {
+				if (this.level().isClientSide && sprintTick % 20 == 0 && controllingPassenger instanceof Player player && LivestockOverhaulClientConfig.HORSE_SPRINT_TIMER.get()) {
 					player.displayClientMessage(Component.translatable("Sprint Left: " + sprintLeftInSeconds + "s").withStyle(ChatFormatting.GOLD), true);
 				}
 			}
@@ -736,7 +723,7 @@ public class OHorse extends AbstractOMount implements GeoEntity {
 			this.handleSpeedRequest(-1);
 			movementSpeed.removeModifier(SPRINT_SPEED_MOD);
 			if (controllingPassenger != null) {
-				if (controllingPassenger instanceof Player player && LivestockOverhaulClientConfig.HORSE_SPRINT_TIMER.get()) {
+				if (this.level().isClientSide && controllingPassenger instanceof Player player && LivestockOverhaulClientConfig.HORSE_SPRINT_TIMER.get()) {
 					player.displayClientMessage(Component.translatable("Sprint Depleted").withStyle(ChatFormatting.DARK_RED), true);
 				}
 			}
@@ -859,6 +846,7 @@ public class OHorse extends AbstractOMount implements GeoEntity {
 			this.setFlowerItem(decorItem);}
 		if (tag.contains("IsBranded")) {this.setIsBranded(tag.getBoolean("IsBranded"));}
 		if (tag.contains("IsHallow")) {this.setHallow(tag.getBoolean("IsHallow"));}
+		this.dynamicCoatRolled = tag.getBoolean("DynamicCoatRolled");
 	}
 
 	@Override
@@ -883,6 +871,7 @@ public class OHorse extends AbstractOMount implements GeoEntity {
 		if(!this.getFlowerItem().isEmpty()) {tag.put("FlowerItem", this.getFlowerItem().save(new CompoundTag()));}
 		tag.putBoolean("IsBranded", this.isBranded());
 		tag.putBoolean("IsHallow", this.isHallow());
+		tag.putBoolean("DynamicCoatRolled", this.dynamicCoatRolled);
 	}
 
 	@Override
@@ -1841,10 +1830,12 @@ public class OHorse extends AbstractOMount implements GeoEntity {
 		}
 	}
 
+	private boolean dynamicCoatRolled = false;
 	@Override
 	public void onAddedToWorld() {
 		super.onAddedToWorld();
-		if(!this.level().isClientSide() && LivestockOverhaulCommonConfig.DYNAMIC_RESOURCE_SPAWNS.get()) {
+		if(!this.level().isClientSide() && !this.dynamicCoatRolled && LivestockOverhaulCommonConfig.DYNAMIC_RESOURCE_SPAWNS.get()) {
+			this.dynamicCoatRolled = true;
 			int id = this.getId();
 
 			if (random.nextDouble() <= LivestockOverhaulCommonConfig.DYNAMIC_RESOURCE_SPAWN_PERCENT.get()) {

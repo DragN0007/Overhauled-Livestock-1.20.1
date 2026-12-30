@@ -7,7 +7,6 @@ import com.dragn0007.dragnlivestock.datagen.conditions.HolidayConfigCondition;
 import com.dragn0007.dragnlivestock.datagen.conditions.LOMAConfigCondition;
 import com.dragn0007.dragnlivestock.items.LOItems;
 import com.dragn0007.dragnlivestock.util.LOTags;
-import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.*;

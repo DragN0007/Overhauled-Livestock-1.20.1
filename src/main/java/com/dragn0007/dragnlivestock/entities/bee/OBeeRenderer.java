@@ -28,7 +28,7 @@ public class OBeeRenderer extends GeoEntityRenderer<OBee> {
         boolean atCullDistance = distanceSq > LivestockOverhaulClientConfig.CULL_CUBES_DISTANCE.get();
         if (player != null) {
             if (LivestockOverhaulClientConfig.CULL_HIDDEN.get())
-                if (body.isPresent()) {body.ifPresent(b -> b.setHidden(LOUtils.entityIsHidden(animatable)));}
+                if (body.isPresent()) {body.ifPresent(b -> b.setHidden(LOUtils.entityIsHiddenCached(animatable)));}
         }
         if (atCullDistance) return;
 

@@ -65,6 +65,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.*;
@@ -135,6 +136,7 @@ public class SpawnReplacer {
 
     @SubscribeEvent
     public static void onSpawn(EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide() || event.getEntity().getType().getCategory() == MobCategory.MISC) return;
         //TODO: Vanilla animals spawn wrongly when replace spawn egg animals is false
         Random random = new Random();
         Level level = event.getLevel();

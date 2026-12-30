@@ -1,7 +1,6 @@
 package com.dragn0007.dragnlivestock.compat.jade;
 
 import com.dragn0007.dragnlivestock.LivestockOverhaul;
-import com.dragn0007.dragnlivestock.util.LivestockOverhaulClientConfig;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;

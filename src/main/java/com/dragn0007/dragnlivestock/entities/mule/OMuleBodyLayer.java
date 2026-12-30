@@ -35,18 +35,17 @@ public class OMuleBodyLayer extends GeoRenderLayer<OMule> {
         boolean atCullDistance = distanceSq > LivestockOverhaulClientConfig.CULL_LAYERS_DISTANCE.get();
         if (atCullDistance) return;
         if (animatable.getOverlayVariant() != 0) {
-            if (animatable.getOverlayVariant() != 0 || animatable.getOverlayLocation().equals(EquineMarkingOverlay.overlayFromOrdinal(animatable.getOverlayVariant()).toString())) {
-                EquineMarkingOverlay overlay = EquineMarkingOverlay.overlayFromOrdinal(animatable.getOverlayVariant());
-                RenderType renderMarkingType = RenderType.entityCutout(overlay.resourceLocation);
-                getRenderer().reRender(
-                        getDefaultBakedModel(animatable), poseStack, bufferSource,
-                        animatable, renderMarkingType, bufferSource.getBuffer(renderMarkingType),
-                        partialTick, packedLight, OverlayTexture.NO_OVERLAY,
-                        1.0F, 1.0F, 1.0F, 1.0F
-                );
-            }
+            EquineMarkingOverlay overlay = EquineMarkingOverlay.overlayFromOrdinal(animatable.getOverlayVariant());
+            RenderType renderMarkingType = RenderType.entityCutout(overlay.resourceLocation);
+            getRenderer().reRender(
+                    getDefaultBakedModel(animatable), poseStack, bufferSource,
+                    animatable, renderMarkingType, bufferSource.getBuffer(renderMarkingType),
+                    partialTick, packedLight, OverlayTexture.NO_OVERLAY,
+                    1.0F, 1.0F, 1.0F, 1.0F
+            );
+        }
 
-            if (!animatable.getOverlayLocation().equals(EquineMarkingOverlay.overlayFromOrdinal(animatable.getOverlayVariant()).toString())) {
+        if (!animatable.getOverlayLocation().equals(EquineMarkingOverlay.overlayFromOrdinal(animatable.getOverlayVariant()).resourceLocation.toString())) {
                 RenderType renderMarkingTypeDynamic = RenderType.entityCutout(this.getTexture(animatable));
                 getRenderer().reRender(
                         getDefaultBakedModel(animatable), poseStack, bufferSource,
@@ -55,7 +54,6 @@ public class OMuleBodyLayer extends GeoRenderLayer<OMule> {
                         1.0F, 1.0F, 1.0F, 1.0F
                 );
             }
-        }
 
         EquineEyeColorOverlay eyes = EquineEyeColorOverlay.eyesFromOrdinal(animatable.getEyeVariant());
         RenderType renderEyeType = RenderType.entityCutout(eyes.resourceLocation);

@@ -37,8 +37,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
-import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -62,8 +60,8 @@ import org.jetbrains.annotations.NotNull;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.GeoAnimatable;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.animation.*;
+import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
@@ -409,15 +407,6 @@ public class Caribou extends AbstractOMount implements GeoEntity, Taggable {
 		return PlayState.CONTINUE;
 	}
 
-	protected void applySpeedEffect() {
-		MobEffect speedEffect = MobEffect.byId(1);
-		MobEffectInstance speedEffectInstance = new MobEffectInstance(speedEffect, 200, 0, false, false);
-		this.addEffect(speedEffectInstance);
-	}
-
-	protected boolean hasSpeedEffect() {return this.hasEffect(MobEffect.byId(1));}
-	protected void removeSpeedEffect() {this.removeEffect(MobEffect.byId(1));}
-
 	public InteractionResult mobInteract(Player player, InteractionHand hand) {
 		ItemStack itemstack = player.getItemInHand(hand);
 		Item item = itemstack.getItem();
@@ -453,17 +442,8 @@ public class Caribou extends AbstractOMount implements GeoEntity, Taggable {
 	@Override
 	public void tick() {
 		super.tick();
-		
-		if (this.isOnSand()) {
-			if (!this.hasSlownessEffect()) this.applySlownessEffect();
-		} else {
-			if (this.hasSlownessEffect()) this.removeSlownessEffect();
-		}
-
-		if (this.isOnSnow()) {
-			if (!this.hasSpeedEffect())this.applySpeedEffect();
-		} else {
-			if (this.hasSpeedEffect()) this.removeSpeedEffect();
+		if (!this.level().isClientSide && this.tickCount % 10 == 0) {
+			this.setTerrainSpeed(this.isOnSand() ? TERRAIN_SLOW : this.isOnSnow() ? TERRAIN_FAST : 0);
 		}
 
 		Entity controllingPassenger = this.getControllingPassenger();
@@ -476,7 +456,7 @@ public class Caribou extends AbstractOMount implements GeoEntity, Taggable {
 		if (this.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(SPRINT_SPEED_MOD) && !(sprintTick <= 0) && this.hasControllingPassenger() && isMoving) {
 			sprintTick--;
 			if (controllingPassenger != null && !(sprintTick <= 0)) {
-				if (controllingPassenger instanceof Player player && LivestockOverhaulClientConfig.HORSE_SPRINT_TIMER.get()) {
+				if (this.level().isClientSide && sprintTick % 20 == 0 && controllingPassenger instanceof Player player && LivestockOverhaulClientConfig.HORSE_SPRINT_TIMER.get()) {
 					player.displayClientMessage(Component.translatable("Sprint Left: " + sprintLeftInSeconds + "s").withStyle(ChatFormatting.GOLD), true);
 				}
 			}
@@ -496,7 +476,7 @@ public class Caribou extends AbstractOMount implements GeoEntity, Taggable {
 			this.handleSpeedRequest(-1);
 			movementSpeed.removeModifier(SPRINT_SPEED_MOD);
 			if (controllingPassenger != null) {
-				if (controllingPassenger instanceof Player player && LivestockOverhaulClientConfig.HORSE_SPRINT_TIMER.get()) {
+				if (this.level().isClientSide && controllingPassenger instanceof Player player && LivestockOverhaulClientConfig.HORSE_SPRINT_TIMER.get()) {
 					player.displayClientMessage(Component.translatable("Sprint Depleted").withStyle(ChatFormatting.DARK_RED), true);
 				}
 			}
@@ -597,6 +577,7 @@ public class Caribou extends AbstractOMount implements GeoEntity, Taggable {
 		if (tag.contains("Feathering")) {this.setFeathering(tag.getInt("Feathering"));}
 		if (tag.contains("Eyes")) {this.setEyeVariant(tag.getInt("Eyes"));}
 		if (tag.contains("SprintTime")) {this.sprintTick = tag.getInt("SprintTime");}
+		this.dynamicCoatRolled = tag.getBoolean("DynamicCoatRolled");
 	}
 
 	@Override
@@ -612,6 +593,7 @@ public class Caribou extends AbstractOMount implements GeoEntity, Taggable {
 		tag.putInt("Feathering", this.getFeathering());
 		tag.putInt("Eyes", this.getEyeVariant());
 		tag.putInt("SprintTime", this.sprintTick);
+		tag.putBoolean("DynamicCoatRolled", this.dynamicCoatRolled);
 	}
 
 	@Override
@@ -810,10 +792,12 @@ public class Caribou extends AbstractOMount implements GeoEntity, Taggable {
 		}
 	}
 
+	private boolean dynamicCoatRolled = false;
 	@Override
 	public void onAddedToWorld() {
 		super.onAddedToWorld();
-		if(!this.level().isClientSide() && LivestockOverhaulCommonConfig.DYNAMIC_RESOURCE_SPAWNS.get()) {
+		if(!this.level().isClientSide() && !this.dynamicCoatRolled && LivestockOverhaulCommonConfig.DYNAMIC_RESOURCE_SPAWNS.get()) {
+			this.dynamicCoatRolled = true;
 			int id = this.getId();
 
 			if (random.nextDouble() <= LivestockOverhaulCommonConfig.DYNAMIC_RESOURCE_SPAWN_PERCENT.get()) {

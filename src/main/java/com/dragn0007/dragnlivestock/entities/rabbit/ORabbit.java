@@ -471,6 +471,8 @@ public class ORabbit extends TamableAnimal implements GeoEntity {
 		if (tag.contains("PoopTime"))this.poopTime = tag.getInt("PoopTime");
 		if (tag.contains("Sheared"))this.setSheared(tag.getBoolean("Sheared"));
 		if (tag.contains("ShearedTime"))this.regrowWoolCounter = tag.getInt("ShearedTime");
+		this.dynamicCoatRolled = tag.getBoolean("DynamicCoatRolled");;
+
 	}
 
 	@Override
@@ -487,6 +489,7 @@ public class ORabbit extends TamableAnimal implements GeoEntity {
 		tag.putInt("PoopTime", this.poopTime);
 		tag.putBoolean("Sheared", this.isSheared());
 		tag.putInt("ShearedTime", this.regrowWoolCounter);
+		tag.putBoolean("DynamicCoatRolled", this.dynamicCoatRolled);
 	}
 
 	@Override
@@ -792,10 +795,12 @@ public class ORabbit extends TamableAnimal implements GeoEntity {
 		else if (random.nextDouble() > 0.01) this.setBreed(0);
 	}
 
+	private boolean dynamicCoatRolled = false;
 	@Override
 	public void onAddedToWorld() {
 		super.onAddedToWorld();
-		if(!this.level().isClientSide() && LivestockOverhaulCommonConfig.DYNAMIC_RESOURCE_SPAWNS.get()) {
+		if(!this.level().isClientSide() && !this.dynamicCoatRolled && LivestockOverhaulCommonConfig.DYNAMIC_RESOURCE_SPAWNS.get()) {
+			this.dynamicCoatRolled = true;
 			int id = this.getId();
 
 			if (random.nextDouble() <= LivestockOverhaulCommonConfig.DYNAMIC_RESOURCE_SPAWN_PERCENT.get()) {

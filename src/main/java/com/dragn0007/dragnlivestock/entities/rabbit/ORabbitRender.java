@@ -32,11 +32,15 @@ public class ORabbitRender extends GeoEntityRenderer<ORabbit> {
 
         //culls unnecessary bones at a certain distance to improve performance
         Player player = Minecraft.getInstance().player;
+        if (player == null || isReRender) {
+            super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
+            return;
+        }
         double distanceSq = animatable.distanceToSqr(player);
         boolean atCullDistance = distanceSq > LivestockOverhaulClientConfig.CULL_CUBES_DISTANCE.get();
         if (player != null) {
             if (LivestockOverhaulClientConfig.CULL_HIDDEN.get())
-                if (body.isPresent()) {body.ifPresent(b -> b.setHidden(LOUtils.entityIsHidden(animatable)));}
+                if (body.isPresent()) {body.ifPresent(b -> b.setHidden(LOUtils.entityIsHiddenCached(animatable)));}
             if (right_antler.isPresent()) {right_antler.ifPresent(b -> b.setHidden(atCullDistance));}
             if (left_antler.isPresent()) {left_antler.ifPresent(b -> b.setHidden(atCullDistance));}
             if (wool.isPresent()) {wool.ifPresent(b -> b.setHidden(atCullDistance));}

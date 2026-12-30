@@ -31,11 +31,15 @@ public class OLlamaRender extends GeoEntityRenderer<OLlama> {
 
         //culls unnecessary bones at a certain distance to improve performance
         Player player = Minecraft.getInstance().player;
+        if (player == null || isReRender) {
+            super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
+            return;
+        }
         double distanceSq = this.animatable.distanceToSqr(player);
         boolean atCullDistance = distanceSq > LivestockOverhaulClientConfig.CULL_CUBES_DISTANCE.get();
         if (player != null) {
             if (LivestockOverhaulClientConfig.CULL_HIDDEN.get())
-                if (body.isPresent()) {body.ifPresent(b -> b.setHidden(LOUtils.entityIsHidden(this.animatable)));}
+                if (body.isPresent()) {body.ifPresent(b -> b.setHidden(LOUtils.entityIsHiddenCached(this.animatable)));}
             if (saddlebags.isPresent()) {saddlebags.ifPresent(b -> b.setHidden(atCullDistance));}
             if (wool_body.isPresent()) {wool_body.ifPresent(b -> b.setHidden(atCullDistance));}
             if (blanket.isPresent()) {blanket.ifPresent(b -> b.setHidden(atCullDistance));}

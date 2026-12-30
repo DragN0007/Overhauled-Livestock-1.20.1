@@ -41,11 +41,15 @@ public class OMuleRender extends GeoEntityRenderer<OMule> {
 
         //culls unnecessary bones at a certain distance to improve performance
         Player player = Minecraft.getInstance().player;
+        if (player == null || isReRender) {
+            super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
+            return;
+        }
         double distanceSq = animatable.distanceToSqr(player);
         boolean atCullDistance = distanceSq > LivestockOverhaulClientConfig.CULL_CUBES_DISTANCE.get();
         if (player != null) {
             if (LivestockOverhaulClientConfig.CULL_HIDDEN.get())
-                if (body.isPresent()) {body.ifPresent(b -> b.setHidden(LOUtils.entityIsHidden(animatable)));}
+                if (body.isPresent()) {body.ifPresent(b -> b.setHidden(LOUtils.entityIsHiddenCached(animatable)));}
             if (saddle.isPresent()) {saddle.ifPresent(b -> b.setHidden(atCullDistance));}
             if (reins.isPresent()) {reins.ifPresent(b -> b.setHidden(atCullDistance));}
             if (saddlebags.isPresent()) {saddlebags.ifPresent(b -> b.setHidden(atCullDistance));}

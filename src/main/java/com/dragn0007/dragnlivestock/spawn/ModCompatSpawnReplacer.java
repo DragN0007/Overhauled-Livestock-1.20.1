@@ -34,11 +34,15 @@ public class ModCompatSpawnReplacer {
 
     @SubscribeEvent
     public static void onModdedSpawn(EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide()) return;
+        ResourceLocation key = ForgeRegistries.ENTITY_TYPES.getKey(event.getEntity().getType());
+        if (key == null || !key.getNamespace().equals("tfc")) return;
+        String path = key.getPath();
         Random random = new Random();
 
         // TerraFirmaCraft Horse -> Vanilla (so it can be converted into an O-Variant)
         if (LivestockOverhaulCommonConfig.REPLACE_HORSES.get() &&
-                ForgeRegistries.ENTITY_TYPES.getKey(event.getEntity().getType()).equals(new ResourceLocation("tfc", "horse"))) {
+                path.equals("horse")) {
             Entity tfcHorse = event.getEntity();
             if (event.getLevel().isClientSide) {return;}
             Horse horse = EntityType.HORSE.create(event.getLevel());
@@ -52,9 +56,10 @@ public class ModCompatSpawnReplacer {
             }
         }
 
+
         // TerraFirmaCraft Donkey -> Vanilla (so it can be converted into an O-Variant)
         if (LivestockOverhaulCommonConfig.REPLACE_DONKEYS.get() &&
-                ForgeRegistries.ENTITY_TYPES.getKey(event.getEntity().getType()).equals(new ResourceLocation("tfc", "donkey"))) {
+                path.equals("donkey")) {
             Entity tfcDonkey = event.getEntity();
             if (event.getLevel().isClientSide) {return;}
             Donkey donkey = EntityType.DONKEY.create(event.getLevel());
@@ -70,7 +75,7 @@ public class ModCompatSpawnReplacer {
 
         // TerraFirmaCraft Mule -> Vanilla (so it can be converted into an O-Variant)
         if (LivestockOverhaulCommonConfig.REPLACE_MULES.get() &&
-                ForgeRegistries.ENTITY_TYPES.getKey(event.getEntity().getType()).equals(new ResourceLocation("tfc", "mule"))) {
+                path.equals("mule")) {
             Entity tfcMule = event.getEntity();
             if (event.getLevel().isClientSide) {return;}
             Mule mule = EntityType.MULE.create(event.getLevel());
@@ -86,7 +91,7 @@ public class ModCompatSpawnReplacer {
 
         // TerraFirmaCraft Pig -> Vanilla (so it can be converted into an O-Variant)
         if (LivestockOverhaulCommonConfig.REPLACE_PIGS.get() &&
-                ForgeRegistries.ENTITY_TYPES.getKey(event.getEntity().getType()).equals(new ResourceLocation("tfc", "pig"))) {
+                path.equals("pig")) {
             Entity tfcPig = event.getEntity();
             if (event.getLevel().isClientSide) {return;}
             Pig pig = EntityType.PIG.create(event.getLevel());
@@ -102,7 +107,7 @@ public class ModCompatSpawnReplacer {
 
         // TerraFirmaCraft Sheep -> Vanilla (so it can be converted into an O-Variant)
         if (LivestockOverhaulCommonConfig.REPLACE_SHEEP.get() &&
-                ForgeRegistries.ENTITY_TYPES.getKey(event.getEntity().getType()).equals(new ResourceLocation("tfc", "sheep"))) {
+                path.equals("sheep")) {
             Entity tfcSheep = event.getEntity();
             if (event.getLevel().isClientSide) {return;}
             Sheep sheep = EntityType.SHEEP.create(event.getLevel());
@@ -118,7 +123,7 @@ public class ModCompatSpawnReplacer {
 
         // TerraFirmaCraft Cow -> Vanilla (so it can be converted into an O-Variant)
         if (LivestockOverhaulCommonConfig.REPLACE_COWS.get() &&
-                ForgeRegistries.ENTITY_TYPES.getKey(event.getEntity().getType()).equals(new ResourceLocation("tfc", "cow"))) {
+                path.equals("cow")) {
             Entity tfcCow = event.getEntity();
             if (event.getLevel().isClientSide) {return;}
             Cow cow = EntityType.COW.create(event.getLevel());
@@ -134,7 +139,7 @@ public class ModCompatSpawnReplacer {
 
         // TerraFirmaCraft Goat -> Vanilla (so it can be converted into an O-Variant)
         if (LivestockOverhaulCommonConfig.REPLACE_GOATS.get() &&
-                ForgeRegistries.ENTITY_TYPES.getKey(event.getEntity().getType()).equals(new ResourceLocation("tfc", "goat"))) {
+                path.equals("goat")) {
             Entity tfcGoat = event.getEntity();
             if (event.getLevel().isClientSide) {return;}
             Goat goat = EntityType.GOAT.create(event.getLevel());
@@ -150,7 +155,7 @@ public class ModCompatSpawnReplacer {
 
         // TerraFirmaCraft Frog -> Vanilla (so it can be converted into an O-Variant)
         if (LivestockOverhaulCommonConfig.REPLACE_FROGS.get() &&
-                ForgeRegistries.ENTITY_TYPES.getKey(event.getEntity().getType()).equals(new ResourceLocation("tfc", "frog"))) {
+                path.equals("frog")) {
             Entity tfcFrog = event.getEntity();
             if (event.getLevel().isClientSide) {return;}
             Frog frog = EntityType.FROG.create(event.getLevel());
@@ -166,7 +171,7 @@ public class ModCompatSpawnReplacer {
 
         // TerraFirmaCraft Rabbit -> Vanilla (so it can be converted into an O-Variant)
         if (LivestockOverhaulCommonConfig.REPLACE_RABBITS.get() &&
-                ForgeRegistries.ENTITY_TYPES.getKey(event.getEntity().getType()).equals(new ResourceLocation("tfc", "rabbit"))) {
+                path.equals("rabbit")) {
             Entity tfcRabbit = event.getEntity();
             if (event.getLevel().isClientSide) {return;}
             Rabbit rabbit = EntityType.RABBIT.create(event.getLevel());
@@ -182,7 +187,7 @@ public class ModCompatSpawnReplacer {
 
         // TerraFirmaCraft Cod -> Vanilla (so it can be converted into an O-Variant)
         if (LivestockOverhaulCommonConfig.REPLACE_COD.get() &&
-                ForgeRegistries.ENTITY_TYPES.getKey(event.getEntity().getType()).equals(new ResourceLocation("tfc", "cod"))) {
+                path.equals("cod")) {
             Entity tfcCod = event.getEntity();
             if (event.getLevel().isClientSide) {return;}
             Cod cod = EntityType.COD.create(event.getLevel());
@@ -198,7 +203,7 @@ public class ModCompatSpawnReplacer {
 
         // TerraFirmaCraft Salmon -> Vanilla (so it can be converted into an O-Variant)
         if (LivestockOverhaulCommonConfig.REPLACE_SALMON.get() &&
-                ForgeRegistries.ENTITY_TYPES.getKey(event.getEntity().getType()).equals(new ResourceLocation("tfc", "salmon"))) {
+                path.equals("salmon")) {
             Entity tfcSalmon = event.getEntity();
             if (event.getLevel().isClientSide) {return;}
             Salmon salmon = EntityType.SALMON.create(event.getLevel());
@@ -213,7 +218,7 @@ public class ModCompatSpawnReplacer {
         }
 
         // TerraFirmaCraft Caribou -> LO Caribou
-        if (ForgeRegistries.ENTITY_TYPES.getKey(event.getEntity().getType()).equals(new ResourceLocation("tfc", "caribou"))) {
+        if (path.equals("caribou")) {
             Entity tfcCaribou = event.getEntity();
             if (event.getLevel().isClientSide) {return;}
             Caribou caribou = EntityTypes.CARIBOU_ENTITY.get().create(event.getLevel());
@@ -247,7 +252,7 @@ public class ModCompatSpawnReplacer {
 
         // TerraFirmaCraft Camel -> Vanilla
         if (LivestockOverhaulCommonConfig.REPLACE_CAMELS.get() &&
-                ForgeRegistries.ENTITY_TYPES.getKey(event.getEntity().getType()).equals(new ResourceLocation("tfc", "camel"))) {
+                path.equals("camel")) {
             Entity tfcCamel = event.getEntity();
             if (event.getLevel().isClientSide) {return;}
             Camel camel = EntityType.CAMEL.create(event.getLevel());

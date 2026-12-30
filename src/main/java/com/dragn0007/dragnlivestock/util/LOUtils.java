@@ -19,12 +19,19 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class LOUtils {
     public static Random random = new Random();
     public static final Map<String, ResourceLocation> TEXTURE_CACHE = new HashMap<>();
 
-    public static ResourceLocation getRandomClientCoat(String folderName) {
+    private static final Map<String, List<ResourceLocation>> COAT_TEXTURES = new ConcurrentHashMap<>();
+
+    public static List<ResourceLocation> getCoatTextures(String folder) {
+        return COAT_TEXTURES.computeIfAbsent(folder, LOUtils::scanCoatTextures);
+    }
+
+    private static List<ResourceLocation> scanCoatTextures(String folder) {
         PackRepository packRepository = Minecraft.getInstance().getResourcePackRepository();
         List<ResourceLocation> allTextures = new ArrayList<>();
         for(Pack pack: packRepository.getSelectedPacks()) {
@@ -33,18 +40,28 @@ public class LOUtils {
             try(PackResources packResources = pack.open()) {
                 Set<String> namespaces = packResources.getNamespaces(PackType.CLIENT_RESOURCES);
                 for(String namespace : namespaces) {
-                    packResources.listResources(PackType.CLIENT_RESOURCES, namespace, folderName, (resourceLocation, inputStreamIoSupplier) -> {
+                    packResources.listResources(PackType.CLIENT_RESOURCES, namespace, folder, (resourceLocation, inputStreamIoSupplier) -> {
                         if(resourceLocation.toString().endsWith(".png")) allTextures.add(resourceLocation);
                     });
                 }
             } catch (Exception e) {
                 if (LivestockOverhaulCommonConfig.DEBUG_LOGS.get())
-                LivestockOverhaul.LOGGER.error("Failed to randomly get a client coat from: " + folderName);
-                return MissingTextureAtlasSprite.getLocation();
+                    LivestockOverhaul.LOGGER.error("Failed to randomly get a client coat from: " + folder);
+                return List.of();
             }
-        } if(allTextures.isEmpty()) {
+        }
+        return allTextures;
+    }
+
+    public static void clearCoatTextures() {
+        COAT_TEXTURES.clear();
+    }
+
+    public static ResourceLocation getRandomClientCoat(String folderName) {
+        List<ResourceLocation> allTextures = getCoatTextures(folderName);
+        if(allTextures.isEmpty()) {
             if (LivestockOverhaulCommonConfig.DEBUG_LOGS.get())
-            LivestockOverhaul.LOGGER.error("Failed to randomly get a client coat from: " + folderName + ", nothing found in folder.");
+                LivestockOverhaul.LOGGER.error("Failed to randomly get a client coat from: " + folderName + ", nothing found in folder.");
             return MissingTextureAtlasSprite.getLocation();
         }
         return allTextures.get(random.nextInt(allTextures.size()));
@@ -64,13 +81,13 @@ public class LOUtils {
                 }
             } catch (Exception e) {
                 if (LivestockOverhaulCommonConfig.DEBUG_LOGS.get())
-                LivestockOverhaul.LOGGER.error("Failed to randomly get server coat from: " + folderName);
+                    LivestockOverhaul.LOGGER.error("Failed to randomly get server coat from: " + folderName);
                 return MissingTextureAtlasSprite.getLocation();
             }
         }
         if(allTextures.isEmpty()) {
             if (LivestockOverhaulCommonConfig.DEBUG_LOGS.get())
-            LivestockOverhaul.LOGGER.error("Failed to randomly get a server coat from: " + folderName);
+                LivestockOverhaul.LOGGER.error("Failed to randomly get a server coat from: " + folderName);
             return MissingTextureAtlasSprite.getLocation();
         }
         return allTextures.get(random.nextInt(allTextures.size()));
@@ -95,6 +112,21 @@ public class LOUtils {
                     !(hitState.getBlock() instanceof StainedGlassBlock);
         }
         return false;
+    }
+
+    private static final Map<Entity, Boolean> HIDDEN = new WeakHashMap<>();
+    private static final Map<Entity, Long> HIDDEN_CHECKED_AT = new WeakHashMap<>();
+
+    public static boolean entityIsHiddenCached(Entity entity) {
+        long now = entity.level().getGameTime();
+        Boolean hidden = HIDDEN.get(entity);
+        Long last =  HIDDEN_CHECKED_AT.get(entity);
+        if (hidden == null || last == null ||  now - last >= 5) {
+            hidden = entityIsHidden(entity);
+            HIDDEN.put(entity, hidden);
+            HIDDEN_CHECKED_AT.put(entity, now);
+        }
+        return hidden;
     }
 
     public static String getHorseBreeds(int breed) {
