@@ -318,10 +318,8 @@ public class ODonkey extends AbstractOMount implements GeoEntity {
 	@Override
 	public void tick() {
 		super.tick();
-		if (this.isOnSand()) {
-			if (!this.hasSlownessEffect()) this.applySlownessEffect();
-		} else {
-			if (this.hasSlownessEffect()) this.removeSlownessEffect();
+		if (!this.level().isClientSide && this.tickCount % 10 == 0) {
+			this.setTerrainSpeed(this.isOnSand() ? TERRAIN_SLOW : 0);
 		}
 
 		Entity controllingPassenger = this.getControllingPassenger();
