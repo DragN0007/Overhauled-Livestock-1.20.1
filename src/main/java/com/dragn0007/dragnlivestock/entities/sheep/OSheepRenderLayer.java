@@ -20,41 +20,17 @@ public class OSheepRenderLayer extends GeoRenderLayer<OSheep> {
 
     @Override
     public void render(PoseStack poseStack, OSheep animatable, BakedGeoModel bakedModel, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
-        if (!animatable.isDyed()) {
-            if (!animatable.isBaby() && animatable.isSheared() || animatable.getBreed() == 6 || animatable.isBaby())
-                return;
-            RenderType renderMarkingType = RenderType.entityCutout(animatable.getWoolLocation());
-            getRenderer().reRender(getDefaultBakedModel(animatable),
-                    poseStack,
-                    bufferSource,
-                    animatable,
-                    renderMarkingType,
-                    bufferSource.getBuffer(renderMarkingType), partialTick, packedLight, OverlayTexture.NO_OVERLAY,
-                    1, 1, 1, 1);
-            super.render(poseStack, animatable, bakedModel, renderType, bufferSource, buffer, partialTick, packedLight, packedOverlay);
-        } else {
-            if (animatable.getBreed() == 6) return;
-            RenderType renderMarkingType = RenderType.entityCutout(animatable.getWoolDyeLocation());
-            getRenderer().reRender(getDefaultBakedModel(animatable),
-                    poseStack,
-                    bufferSource,
-                    animatable,
-                    renderMarkingType,
-                    bufferSource.getBuffer(renderMarkingType), partialTick, packedLight, OverlayTexture.NO_OVERLAY,
-                    1, 1, 1, 1);
-            super.render(poseStack, animatable, bakedModel, renderType, bufferSource, buffer, partialTick, packedLight, packedOverlay);
-        }
+        boolean dyed = animatable.isDyed();
+        boolean drawWool = animatable.getBreed() != 6 && (dyed || (!animatable.isSheared() && !animatable.isBaby()));
+        boolean drawMarking = animatable.getOverlayVariant() != 0 && animatable.getOverlayVariant() != 3 && !animatable.isBaby();
 
-        if (animatable.getOverlayVariant() != 0 && ((!animatable.isDyed() && animatable.getOverlayVariant() != 3) && !animatable.isBaby())) {
-            RenderType renderMarkingType = RenderType.entityCutout(animatable.getOverlayLocation());
-            getRenderer().reRender(getDefaultBakedModel(animatable),
-                    poseStack,
-                    bufferSource,
-                    animatable,
-                    renderMarkingType,
-                    bufferSource.getBuffer(renderMarkingType), partialTick, packedLight, OverlayTexture.NO_OVERLAY,
-                    1, 1, 1, 1);
-            super.render(poseStack, animatable, bakedModel, renderType, bufferSource, buffer, partialTick, packedLight, packedOverlay);
+        if (dyed) {
+            // marking first, so the dyed wool covers it on the fleece only
+            if (drawMarking) drawLayer(animatable.getOverlayLocation(), poseStack, animatable, bufferSource, partialTick, packedLight);
+            if (drawWool) drawLayer(animatable.getWoolDyeLocation(), poseStack, animatable, bufferSource, partialTick, packedLight);
+        } else {
+            if (drawWool) drawLayer(animatable.getWoolLocation(), poseStack, animatable, bufferSource, partialTick, packedLight);
+            if (drawMarking) drawLayer(animatable.getOverlayLocation(), poseStack, animatable, bufferSource, partialTick, packedLight);
         }
 
         if (!LivestockOverhaulClientConfig.RENDER_BRAND_TAGS.get())
@@ -75,6 +51,14 @@ public class OSheepRenderLayer extends GeoRenderLayer<OSheep> {
                     1, 1, 1, 1);
         }
     }
+
+    private void drawLayer(ResourceLocation texture, PoseStack poseStack, OSheep animatable, MultiBufferSource bufferSource, float partialTick, int packedLight) {
+        RenderType type = RenderType.entityCutout(texture);
+        getRenderer().reRender(getDefaultBakedModel(animatable), poseStack, bufferSource, animatable, type,
+                bufferSource.getBuffer(type), partialTick, packedLight, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
+    }
+
+
 
     public enum Marking {
         NONE(new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/sheep/overlay/none.png")),
