@@ -663,9 +663,7 @@ public class OHorse extends AbstractOMount implements GeoEntity {
 		if (!this.level().isClientSide && this.tickCount % 10 == 0) {
 			boolean heavy = armorItemStack.getItem() instanceof HorseArmorItem && !this.isDraftBreed();
 			boolean light = armorItemStack.getItem() instanceof LightHorseArmorItem && this.isRacingBreed();
-			boolean slow = this.isOnSand() || heavy || light;
-			 if (slow && !this.hasSlownessEffect()) this.applySlownessEffect();
-			 else if (!slow && this.hasSlownessEffect()) this.removeSlownessEffect();
+			this.setTerrainSpeed(this.isOnSand() || heavy || light ? TERRAIN_SLOW : 0);
 		}
 
 		if (!this.isBaby() && LivestockOverhaulCommonConfig.HORSE_HAIR_GROWTH.get()) {

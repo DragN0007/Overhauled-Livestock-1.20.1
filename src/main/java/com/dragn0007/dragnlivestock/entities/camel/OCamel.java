@@ -32,8 +32,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -394,16 +392,8 @@ public class OCamel extends AbstractOMount implements GeoEntity, Taggable {
 	@Override
 	public void tick() {
 		super.tick();
-		if (this.isOnSand()) {
-			if (!this.hasSpeedEffect()) this.applySpeedEffect();
-		} else {
-			if (this.hasSpeedEffect()) this.removeSpeedEffect();
-		}
-
-		if (this.isOnGrass()) {
-			if (!this.hasSlownessEffect()) this.applySlownessEffect();
-		} else {
-			if (this.hasSlownessEffect()) this.removeSlownessEffect();
+		if (!this.level().isClientSide && this.tickCount % 10 == 0) {
+			this.setTerrainSpeed(this.isOnSand() ? TERRAIN_FAST : this.isOnGrass() ? TERRAIN_SLOW : 0);
 		}
 	}
 
@@ -412,26 +402,10 @@ public class OCamel extends AbstractOMount implements GeoEntity, Taggable {
 		return blockState.is(LOTags.Blocks.SAND) || blockState.is(Blocks.COARSE_DIRT) || blockState.is(Blocks.GRAVEL);
 	}
 
-	protected void applySpeedEffect() {
-		MobEffectInstance speedEffectInstance = new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 200, 0, false, false);
-		this.addEffect(speedEffectInstance);
-	}
-
-	protected boolean hasSpeedEffect() {return this.hasEffect(MobEffects.MOVEMENT_SPEED);}
-	protected void removeSpeedEffect() {this.removeEffect(MobEffects.MOVEMENT_SPEED);}
-
 	public boolean isOnGrass() {
 		BlockState blockState = this.level().getBlockState(this.blockPosition().below());
 		return blockState.is(LOTags.Blocks.DIRT);
 	}
-
-	public void applySlownessEffect() {
-		MobEffectInstance slownessEffectInstance = new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 200, 1, false, false);
-		this.addEffect(slownessEffectInstance);
-	}
-
-	public boolean hasSlownessEffect() {return this.hasEffect(MobEffects.MOVEMENT_SLOWDOWN);}
-	public void removeSlownessEffect() {this.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);}
 
 	public Vec3 calcOffset ( double x, double y, double z){
 		double rad = this.getYRot() * Math.PI / 180;

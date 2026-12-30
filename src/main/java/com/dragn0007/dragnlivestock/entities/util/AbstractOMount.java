@@ -34,8 +34,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.*;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -171,13 +169,20 @@ public abstract class AbstractOMount extends AbstractChestedHorse {
         return blockState.is(Blocks.SNOW) || blockState.is(Blocks.SNOW_BLOCK) || blockState.is(Blocks.POWDER_SNOW);
     }
 
-    public void applySlownessEffect() {
-        MobEffectInstance slownessEffectInstance = new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 200, 1, false, false);
-        this.addEffect(slownessEffectInstance);
-    }
+    // movement speed modifier
+    public static final UUID TERRAIN_SPEED_MOD_UUID = UUID.fromString("3b6c1d8e-7a54-4f2b-9e31-5c8d0a2f6b17");
+    public static final double TERRAIN_FAST = 0.2D; // same as speed I
+    public static final double TERRAIN_SLOW = -0.3D; // same as slowness II
 
-    public boolean hasSlownessEffect() {return this.hasEffect(MobEffects.MOVEMENT_SLOWDOWN);}
-    public void removeSlownessEffect() {this.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);}
+    // only changes modifier when amount changes; 0 = removes it
+    public void setTerrainSpeed(double amount) {
+        AttributeInstance speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed == null) return;
+        AttributeModifier current = speed.getModifier(TERRAIN_SPEED_MOD_UUID);
+        if (current != null && current.getAmount() == amount) return;
+        if (current != null) speed.removeModifier(TERRAIN_SPEED_MOD_UUID);
+        if (amount != 0) speed.addTransientModifier(new AttributeModifier(TERRAIN_SPEED_MOD_UUID, "Terrain speed mod", amount, AttributeModifier.Operation.MULTIPLY_TOTAL));
+    }
 
     public AbstractOMount(EntityType<? extends AbstractOMount> entityType, Level level) {
         super(entityType, level);

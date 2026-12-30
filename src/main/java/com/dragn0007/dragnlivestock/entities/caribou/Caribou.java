@@ -37,8 +37,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
-import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -409,15 +407,6 @@ public class Caribou extends AbstractOMount implements GeoEntity, Taggable {
 		return PlayState.CONTINUE;
 	}
 
-	protected void applySpeedEffect() {
-		MobEffect speedEffect = MobEffect.byId(1);
-		MobEffectInstance speedEffectInstance = new MobEffectInstance(speedEffect, 200, 0, false, false);
-		this.addEffect(speedEffectInstance);
-	}
-
-	protected boolean hasSpeedEffect() {return this.hasEffect(MobEffect.byId(1));}
-	protected void removeSpeedEffect() {this.removeEffect(MobEffect.byId(1));}
-
 	public InteractionResult mobInteract(Player player, InteractionHand hand) {
 		ItemStack itemstack = player.getItemInHand(hand);
 		Item item = itemstack.getItem();
@@ -453,17 +442,8 @@ public class Caribou extends AbstractOMount implements GeoEntity, Taggable {
 	@Override
 	public void tick() {
 		super.tick();
-		
-		if (this.isOnSand()) {
-			if (!this.hasSlownessEffect()) this.applySlownessEffect();
-		} else {
-			if (this.hasSlownessEffect()) this.removeSlownessEffect();
-		}
-
-		if (this.isOnSnow()) {
-			if (!this.hasSpeedEffect())this.applySpeedEffect();
-		} else {
-			if (this.hasSpeedEffect()) this.removeSpeedEffect();
+		if (!this.level().isClientSide && this.tickCount % 10 == 0) {
+			this.setTerrainSpeed(this.isOnSand() ? TERRAIN_SLOW : this.isOnSnow() ? TERRAIN_FAST : 0);
 		}
 
 		Entity controllingPassenger = this.getControllingPassenger();
